@@ -1,45 +1,84 @@
 import { db } from './db'
 import { gerarCronograma } from '../lib/agendador'
 import { configPadrao } from '../lib/configPadrao'
-import { hojeISO } from '../lib/datas'
+import { hojeISO, paraHora, paraMin } from '../lib/datas'
+import { POSICAO, topicosDaEtapa } from '../data/trilha'
 import { edital } from '../lib/edital'
 import type { Bloco, Config, ProgressoTopico, Redacao, RegistroQuestoes, StatusBloco } from '../types'
 
+export const VERSAO_AGENDADOR = 2
+
 export async function obterConfig(): Promise<Config> {
-  return (await db.config.get('main')) ?? configPadrao(hojeISO())
+  const salvo = await db.config.get('main')
+  return { ...configPadrao(hojeISO()), versaoAgendador: undefined, ...salvo }
 }
 
-/** Primeiro acesso: cria a configuração padrão e gera o cronograma. */
-export async function inicializar(): Promise<boolean> {
-  if (await db.config.get('main')) return false
-  await db.config.put(configPadrao(hojeISO()))
-  await replanejar()
-  return true
+export type ResultadoInicio = { tipo: 'novo' | 'migrado' | 'reorganizado' | 'nada'; reprogramados: number; avisos: string[] }
+
+/**
+ * Ao abrir o app:
+ * - primeiro acesso: cria a configuração padrão e gera o cronograma;
+ * - cronograma de versão antiga: replaneja uma vez com a trilha pedagógica (mantém o que foi feito);
+ * - atividades de dias anteriores não concluídas: reprograma a partir de hoje, sem embaralhar a sequência.
+ */
+let inicioEmAndamento: Promise<ResultadoInicio> | null = null
+export function inicializar(): Promise<ResultadoInicio> {
+  // evita rodar duas vezes ao mesmo tempo (React StrictMode chama efeitos duas vezes)
+  inicioEmAndamento ??= iniciar().finally(() => (inicioEmAndamento = null))
+  return inicioEmAndamento
+}
+
+async function iniciar(): Promise<ResultadoInicio> {
+  const salvo = await db.config.get('main')
+  if (!salvo) {
+    await db.config.put(configPadrao(hojeISO()))
+    const r = await replanejar()
+    return { tipo: 'novo', ...r }
+  }
+  if ((salvo.versaoAgendador ?? 1) < VERSAO_AGENDADOR) {
+    const r = await replanejar()
+    return { tipo: 'migrado', ...r }
+  }
+  const hoje = hojeISO()
+  const atrasado = await db.blocos.where('data').below(hoje).and((b) => b.status === 'pendente').count()
+  if (atrasado > 0) {
+    const r = await replanejar()
+    return { tipo: 'reorganizado', ...r }
+  }
+  return { tipo: 'nada', reprogramados: 0, avisos: [] }
 }
 
 /**
- * Reorganiza a partir de hoje: mantém blocos concluídos, pulados e editados à mão;
- * apaga os pendentes (inclusive atrasados) e gera de novo com o que falta.
+ * Reorganiza a partir de hoje:
+ * - atividades de dias anteriores que ficaram pendentes vão para o histórico como "não realizadas"
+ *   (status pulado + reprogramado) e o conteúdo volta para a fila, na mesma posição da trilha;
+ * - mantém blocos concluídos, pulados e editados à mão;
+ * - apaga os pendentes futuros e gera de novo com o que falta.
  */
-export async function replanejar(): Promise<string[]> {
+export async function replanejar(): Promise<{ reprogramados: number; avisos: string[] }> {
   const config = await obterConfig()
   const hoje = hojeISO()
   const todos = await db.blocos.toArray()
-  const fixos = todos.filter((b) => b.status !== 'pendente' || (b.editadoManual && b.data >= hoje))
-  const apagar = todos.filter((b) => !fixos.includes(b)).map((b) => b.id)
+  const atrasados = todos.filter((b) => b.status === 'pendente' && b.data < hoje)
+  const fixos = todos.filter((b) => b.data >= hoje && (b.status !== 'pendente' || b.editadoManual))
+  const apagar = todos.filter((b) => b.data >= hoje && b.status === 'pendente' && !b.editadoManual).map((b) => b.id)
   const progresso = new Map((await db.progresso.toArray()).map((p) => [p.topicoId, p]))
   const r = gerarCronograma({
     edital,
     config,
     hoje,
     progresso,
-    blocosFixos: fixos.filter((b) => b.data >= hoje),
+    blocosFixos: fixos,
+    historico: todos.filter((b) => b.status === 'feito'),
+    questoes: await db.questoes.toArray(),
   })
-  await db.transaction('rw', db.blocos, async () => {
+  await db.transaction('rw', db.blocos, db.config, async () => {
+    for (const b of atrasados) await db.blocos.update(b.id, { status: 'pulado', reprogramado: true })
     await db.blocos.bulkDelete(apagar)
     await db.blocos.bulkAdd(r.blocos)
+    await db.config.put({ ...config, versaoAgendador: VERSAO_AGENDADOR })
   })
-  return r.avisos
+  return { reprogramados: atrasados.length, avisos: r.avisos }
 }
 
 export async function salvarConfig(c: Config) {
@@ -50,14 +89,31 @@ async function progressoDe(topicoId: string): Promise<ProgressoTopico> {
   return (await db.progresso.get(topicoId)) ?? { topicoId, revisoes: [], dominio: 0 }
 }
 
+/** Etapas da trilha que ficaram completas com estes tópicos. */
+async function etapasConcluidas(topicoIds: string[]): Promise<string[]> {
+  const etapas = new Set(topicoIds.map((id) => POSICAO.get(id)?.etapa).filter((e) => e !== undefined))
+  const out: string[] = []
+  for (const e of etapas) {
+    const ids = topicosDaEtapa(e)
+    const ps = await db.progresso.bulkGet(ids)
+    if (ps.every((p) => p?.estudadoEm)) out.push(e.titulo)
+  }
+  return out
+}
+
+export interface EfeitoStatus {
+  /** etapas da trilha concluídas com esta ação */
+  etapas: string[]
+}
+
 /** Muda o status de um bloco e atualiza o progresso dos tópicos. */
-export async function definirStatus(bloco: Bloco, status: StatusBloco) {
+export async function definirStatus(bloco: Bloco, status: StatusBloco): Promise<EfeitoStatus> {
   const hoje = hojeISO()
   const quando = bloco.data <= hoje ? bloco.data : hoje
+  const concluiEstudo = bloco.tipo === 'estudo' && (!bloco.partes || bloco.parte === bloco.partes)
   await db.transaction('rw', db.blocos, db.progresso, async () => {
     await db.blocos.update(bloco.id, { status })
-    const concluiEstudo = bloco.tipo === 'estudo' && (!bloco.partes || bloco.parte === bloco.partes)
-    for (const tid of bloco.topicoIds) {
+    for (const [i, tid] of bloco.topicoIds.entries()) {
       const p = await progressoDe(tid)
       if (concluiEstudo) {
         if (status === 'feito' && !p.estudadoEm) p.estudadoEm = quando
@@ -65,23 +121,40 @@ export async function definirStatus(bloco: Bloco, status: StatusBloco) {
         if (status === 'feito' && p.dominio === 0) p.dominio = 1
       }
       if (bloco.tipo === 'revisao') {
-        if (status === 'feito' && bloco.status !== 'feito') p.revisoes = [...p.revisoes, quando]
-        if (status !== 'feito' && bloco.status === 'feito') p.revisoes = p.revisoes.slice(0, -1)
+        const extra = bloco.revisaoDias?.[i] === 0
+        const lista = extra ? [...(p.revisoesExtras ?? [])] : [...p.revisoes]
+        if (status === 'feito' && bloco.status !== 'feito') lista.push(quando)
+        if (status !== 'feito' && bloco.status === 'feito') lista.pop()
+        if (extra) p.revisoesExtras = lista
+        else p.revisoes = lista
       }
       await db.progresso.put(p)
     }
   })
+  return { etapas: concluiEstudo && status === 'feito' ? await etapasConcluidas(bloco.topicoIds) : [] }
 }
 
-export async function moverBloco(id: string, data: string, hora: string) {
-  await db.blocos.update(id, { data, hora, editadoManual: true })
+/** Remarca um bloco para outra data (fica fixo: "Reorganizar" não mexe nele). */
+export async function moverBloco(id: string, data: string, hora?: string) {
+  const b = await db.blocos.get(id)
+  if (!b) return
+  const ultimo = (await db.blocos.where('data').equals(data).toArray()).filter((x) => x.id !== id)
+  const config = await obterConfig()
+  const fim = ultimo.reduce((m, x) => Math.max(m, paraMin(x.hora) + x.duracaoMin + config.pausaEntreBlocosMin), paraMin(config.horaInicio))
+  await db.blocos.update(id, { data, hora: hora ?? paraHora(fim), ordem: ultimo.length, editadoManual: true })
 }
 
-export async function marcarTopico(topicoId: string, estudado: boolean) {
+export async function marcarDificuldade(topicoId: string, dificuldade: boolean) {
+  const p = await progressoDe(topicoId)
+  await db.progresso.put({ ...p, dificuldade })
+}
+
+export async function marcarTopico(topicoId: string, estudado: boolean): Promise<EfeitoStatus> {
   const p = await progressoDe(topicoId)
   p.estudadoEm = estudado ? (p.estudadoEm ?? hojeISO()) : undefined
   if (estudado && p.dominio === 0) p.dominio = 1
   await db.progresso.put(p)
+  return { etapas: estudado ? await etapasConcluidas([topicoId]) : [] }
 }
 
 export async function definirDominio(topicoId: string, dominio: 0 | 1 | 2 | 3) {
@@ -105,7 +178,7 @@ export async function registrarPomodoro(minutos: number, blocoId?: string) {
 const TABELAS = ['config', 'blocos', 'progresso', 'questoes', 'redacoes', 'pomodoros'] as const
 
 export async function exportarBackup(): Promise<Blob> {
-  const dados: Record<string, unknown> = { app: 'biscoito-estuda', versao: 1, exportadoEm: new Date().toISOString() }
+  const dados: Record<string, unknown> = { app: 'biscoito-estuda', versao: 2, exportadoEm: new Date().toISOString() }
   for (const t of TABELAS) dados[t] = await db.table(t).toArray()
   const c = await obterConfig()
   await db.config.put({ ...c, ultimoBackup: hojeISO() })
@@ -121,6 +194,8 @@ export async function importarBackup(texto: string) {
       if (Array.isArray(dados[t])) await db.table(t).bulkAdd(dados[t])
     }
   })
+  // backups antigos: completa a configuração e migra o cronograma, se preciso
+  return inicializar()
 }
 
 export async function apagarTudo() {

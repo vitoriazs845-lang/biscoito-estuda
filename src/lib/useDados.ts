@@ -1,10 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { configPadrao } from './configPadrao'
-import { hojeISO, somaDias } from './datas'
-import type { Bloco } from '../types'
+import { diaSemana, hojeISO, somaDias } from './datas'
+import { inicioSemana } from './desempenho'
+import type { Bloco, Config } from '../types'
 
-export const useConfig = () => useLiveQuery(() => db.config.get('main'), []) ?? configPadrao(hojeISO())
+export const useConfig = (): Config => {
+  const salvo = useLiveQuery(() => db.config.get('main'), [])
+  return { ...configPadrao(hojeISO()), ...salvo }
+}
 export const useBlocos = () => useLiveQuery(() => db.blocos.toArray(), []) ?? []
 export const useProgresso = () => {
   const lista = useLiveQuery(() => db.progresso.toArray(), []) ?? []
@@ -27,3 +31,20 @@ export function sequenciaDias(blocos: Bloco[], hoje = hojeISO()): number {
 }
 
 export const atrasados = (blocos: Bloco[], hoje = hojeISO()) => blocos.filter((b) => b.status === 'pendente' && b.data < hoje)
+
+/** Semana de segunda a domingo: minutos concluídos e meta da rotina (dias até a prova). */
+export function semanaAtual(blocos: Bloco[], config: Config, hoje = hojeISO()) {
+  const ini = inicioSemana(hoje)
+  const fim = somaDias(ini, 6)
+  const feito = blocos.filter((b) => b.status === 'feito' && b.data >= ini && b.data <= fim).reduce((s, b) => s + b.duracaoMin, 0)
+  let meta = 0
+  for (let i = 0; i < 7; i++) {
+    const d = somaDias(ini, i)
+    if (d < config.dataProva) meta += config.minutosPorDia[diaSemana(d)] ?? 0
+  }
+  return { inicio: ini, fim, feito, meta }
+}
+
+/** Atividades que passaram da data sem serem feitas nos últimos 7 dias (foram reprogramadas). */
+export const reprogramadosRecentes = (blocos: Bloco[], hoje = hojeISO()) =>
+  blocos.filter((b) => b.reprogramado && b.data >= somaDias(hoje, -7)).length

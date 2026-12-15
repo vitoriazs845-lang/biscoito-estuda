@@ -28,9 +28,9 @@ interface Props {
   descricao: string
 }
 
-const TINTA = '#3A4A5C'
-const SUAVE = '#5F7083'
-const GRADE = '#E3EEF4'
+const TINTA = '#36323A'
+const SUAVE = '#857B72'
+const GRADE = '#F1EEEA'
 const M = { topo: 14, dir: 44, base: 26, esq: 36 }
 
 function niceMax(v: number) {
@@ -99,7 +99,7 @@ export function Grafico({ tipo, pontos, cor, formatar, nomeSerie, refConstante, 
   return (
     <figure className="m-0 flex flex-col gap-2">
       {nomeRef && (
-        <div className="flex gap-4 text-xs text-tinta-suave" aria-hidden>
+        <div className="flex gap-4 text-xs text-cinza" aria-hidden>
           <span className="flex items-center gap-1.5">
             {tipo === 'barras' ? (
               <span className="w-3 h-3 rounded-[3px] border-[1.5px]" style={{ background: cor, borderColor: TINTA }} />
@@ -119,7 +119,7 @@ export function Grafico({ tipo, pontos, cor, formatar, nomeSerie, refConstante, 
           <title id={`${id}-d`}>{descricao}</title>
           {ticks.map((t) => (
             <g key={t}>
-              <line x1={M.esq} x2={M.esq + w} y1={y(t)} y2={y(t)} stroke={t === 0 ? '#C9DCE6' : GRADE} strokeWidth={t === 0 ? 1.5 : 1} />
+              <line x1={M.esq} x2={M.esq + w} y1={y(t)} y2={y(t)} stroke={t === 0 ? '#DDD7D0' : GRADE} strokeWidth={t === 0 ? 1.5 : 1} />
               <text x={M.esq - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill={SUAVE}>
                 {formatar(t)}
               </text>
@@ -132,7 +132,7 @@ export function Grafico({ tipo, pontos, cor, formatar, nomeSerie, refConstante, 
               </text>
             ) : null,
           )}
-          {ativo !== null && <rect x={x(ativo) - passo / 2} y={M.topo} width={passo} height={h} fill="#E3F2FB" opacity="0.7" rx="6" />}
+          {ativo !== null && <rect x={x(ativo) - passo / 2} y={M.topo} width={passo} height={h} fill="#F7F5FC" opacity="0.9" rx="6" />}
 
           {refConstante && (
             <g>
@@ -208,15 +208,15 @@ export function Grafico({ tipo, pontos, cor, formatar, nomeSerie, refConstante, 
               {nomeSerie}: <b>{p.valor === null ? '—' : formatar(p.valor)}</b>
             </div>
             {p.ref !== undefined && nomeRef && (
-              <div className="text-tinta-suave">
+              <div className="text-cinza">
                 {nomeRef}: {formatar(p.ref)}
               </div>
             )}
-            {p.dica && <div className="text-tinta-suave">{p.dica}</div>}
+            {p.dica && <div className="text-cinza">{p.dica}</div>}
           </div>
         )}
       </div>
-      <details className="text-xs text-tinta-suave">
+      <details className="text-xs text-cinza">
         <summary className="cursor-pointer w-fit">Ver dados em tabela</summary>
         <table className="mt-2 w-full max-w-md text-left">
           <thead>
@@ -228,7 +228,7 @@ export function Grafico({ tipo, pontos, cor, formatar, nomeSerie, refConstante, 
           </thead>
           <tbody>
             {pontos.map((pt, i) => (
-              <tr key={i} className="border-t border-borda">
+              <tr key={i} className="border-t border-linha">
                 <td className="py-1 pr-3">{pt.rotulo}</td>
                 <td className="py-1 pr-3">{pt.valor === null ? '—' : formatar(pt.valor)}</td>
                 {nomeRef && <td className="py-1">{pt.ref === undefined ? '—' : formatar(pt.ref)}</td>}

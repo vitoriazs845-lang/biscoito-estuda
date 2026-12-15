@@ -3,26 +3,37 @@
     "Oi! Bora estudar um pouquinho hoje? 🐾",
     "Cada bloquinho conta. Eu tô aqui torcendo por você!",
     "Respira fundo, pega a água e vamos juntas!",
-    "Hoje é um ótimo dia pra virar professora da SEDUC 💙"
+    "Hoje é um ótimo dia pra virar professora da SEDUC 💙",
+    "Bom te ver por aqui! Vamos seguir a trilha de onde paramos? 🐾",
+    "Um passo de cada vez. Hoje o próximo passo já está separadinho pra você.",
+    "Água do lado, celular longe e eu de plantão. Bora?",
+    "Estudar com calma também é estudar bem. Eu fico de olho na sequência pra você."
   ],
   "blocoFeito": [
     "Muito bem! Mais um bloquinho pra conta! 🍪",
     "Au au! Isso aí! 🎉",
     "Você está ficando craque nisso!",
-    "Um passo de cada vez, e você tá andando rápido!"
+    "Um passo de cada vez, e você tá andando rápido!",
+    "Prontinho! Marquei aqui no seu caderninho 📒",
+    "Mais uma peça do quebra-cabeça no lugar 🧩",
+    "Feito! Meu rabinho não para de abanar."
   ],
   "diaCompleto": [
     "Dia completinho!! Você merece um descanso 💚",
     "Missão do dia cumprida! Biscoito orgulhoso!",
-    "Tudo feito hoje! Amanhã tem mais, mas agora é hora de relaxar."
+    "Tudo feito hoje! Amanhã tem mais, mas agora é hora de relaxar.",
+    "Meta do dia batida! Pode fechar o caderno com o coração tranquilo 💜",
+    "Tudo concluído hoje. Eu vou comemorar com um biscoitinho, e você?"
   ],
   "sequencia": [
     "{n} dias seguidos estudando! Que constância linda!",
-    "Sequência de {n} dias! Ninguém segura você!"
+    "Sequência de {n} dias! Ninguém segura você!",
+    "{n} dias de estudo seguidos. Constância é o seu superpoder!"
   ],
   "atraso": [
     "Tem uns bloquinhos atrasados, mas tudo bem! Quer que eu reorganize a partir de hoje?",
-    "A vida acontece! Um toque em \"Reorganizar\" e a gente ajeita tudo."
+    "A vida acontece! Um toque em \"Reorganizar\" e a gente ajeita tudo.",
+    "Algumas atividades escaparam, mas a trilha continua do mesmo ponto. Nada se perdeu!"
   ],
   "pausa": [
     "Pausa! Estica as patinhas, bebe água 💧",
@@ -48,5 +59,45 @@
     "Na biomagnificação, quem está no topo da cadeia acumula mais. Igual eu com biscoitos 🍪",
     "Os Lençóis Maranhenses têm lagoas de água doce entre as dunas, formadas pela chuva!",
     "Redação: tese clara no 1º parágrafo e 2 argumentos bem desenvolvidos já fazem muita diferença."
+  ],
+  "pendentes": [
+    "Estou vendo uma pilhinha de atividades reprogramadas… Que tal uma meta menor hoje? Melhor pouco do que nada 🐶",
+    "Atividades acumulando? Respira! Eu reorganizei tudo sem pular nenhum degrau da trilha.",
+    "Até eu tenho dias de soneca longa. Hoje dá pra fazer só o primeiro bloco? Já vale muito!",
+    "As pendências não fogem, mas também não mordem. Vamos uma de cada vez?"
+  ],
+  "reorganizei": [
+    "Reprogramei {n} atividade(s) que ficaram para trás. A trilha continua na mesma ordem, prometo 🐾",
+    "Ajeitei o calendário: {n} atividade(s) mudaram de dia, mas nenhum conteúdo saiu da sequência."
+  ],
+  "sessaoConcluida": [
+    "Sessão de foco concluída! Estica as patinhas e bebe água 💧",
+    "Foco cumprido! Pausa merecida, eu vou cochilar também. Zzz",
+    "Mais um ciclo completo. Seu cérebro agradece a pausa!",
+    "Terminou! Levanta, alonga, olha pela janela um pouquinho."
+  ],
+  "revisao": [
+    "Hora de revisar! Revisão é o que faz o conteúdo morar na memória 🏠",
+    "Revisão feita é esquecimento evitado. Orgulho!",
+    "Revisar parece repetir, mas é o que transforma estudo em acerto na prova.",
+    "Lembra desse assunto? Agora vai lembrar ainda mais 😉"
+  ],
+  "metaSemanal": [
+    "META DA SEMANA BATIDA! Vou fazer a dancinha do biscoito 🍪🎉",
+    "Semana completinha! Você cumpriu tudo o que planejou. Que orgulho!",
+    "Meta semanal alcançada. Pode descansar sem culpa nenhuma 💜"
+  ],
+  "etapaConcluida": [
+    "Etapa concluída: {etapa}! Mais um degrau da trilha 🏅",
+    "Você fechou {etapa}! A base está ficando firme.",
+    "{etapa}: completa! Agora o próximo conteúdo vai fazer ainda mais sentido."
+  ],
+  "consolidacao": [
+    "Hoje é dia de consolidação: sem conteúdo novo, só revisar e praticar o que você aprendeu na semana.",
+    "Domingo de consolidação! Questões da semana e uma revisão caprichada."
+  ],
+  "foraDeOrdem": [
+    "Anotado! Só uma dica: esse assunto fica mais fácil depois de {etapa}. Mas pode seguir, eu não bloqueio nada 🐾",
+    "Marcado! Se algo parecer confuso, vale dar uma olhadinha em {etapa} antes."
   ]
 }

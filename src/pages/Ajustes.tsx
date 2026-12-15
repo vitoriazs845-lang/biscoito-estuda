@@ -20,8 +20,8 @@ export function Ajustes() {
   const salvar = async (reorganizar: boolean) => {
     await salvarConfig(c)
     if (reorganizar) {
-      const avisos = await replanejar()
-      mostrarAviso(avisos[0])
+      const r = await replanejar()
+      mostrarAviso(r.avisos[0])
       setMsg('Configurações salvas e cronograma reorganizado a partir de hoje ✨')
     } else setMsg('Configurações salvas 💾')
     dizer('blocoFeito', 'feliz')
@@ -52,9 +52,14 @@ export function Ajustes() {
   const h = (min: number) => (min / 60).toString().replace('.', ',')
 
   return (
-    <section className="grid gap-4 lg:grid-cols-2">
-      <div className="cartao p-4 flex flex-col gap-3">
-        <h2 className="text-xl">Rotina e prova</h2>
+    <section className="flex flex-col gap-8">
+      <header>
+        <h1 className="text-3xl text-tinta">Ajustes</h1>
+        <p className="text-sm text-cinza mt-1">Rotina de estudo, data da prova, backup dos dados.</p>
+      </header>
+      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="cartao p-5 flex flex-col gap-3">
+        <h2 className="text-lg">Rotina e prova</h2>
         <div className="grid grid-cols-2 gap-2">
           <label className="flex flex-col gap-1 text-sm">Data da prova
             <input className="campo" type="date" value={c.dataProva} onChange={(e) => set('dataProva', e.target.value)} />
@@ -70,6 +75,12 @@ export function Ajustes() {
           </label>
           <label className="flex flex-col gap-1 text-sm">Dia da redação
             <select className="campo" value={c.diaRedacao} onChange={(e) => set('diaRedacao', Number(e.target.value))}>
+              {DIAS.map((d, i) => <option key={d} value={i}>{d}</option>)}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-sm">Dia de consolidação
+            <select className="campo" value={c.diaConsolidacao} onChange={(e) => set('diaConsolidacao', Number(e.target.value))}>
+              <option value={-1}>Nenhum</option>
               {DIAS.map((d, i) => <option key={d} value={i}>{d}</option>)}
             </select>
           </label>
@@ -99,9 +110,9 @@ export function Ajustes() {
               </label>
             ))}
           </div>
-          <p className="text-xs text-tinta-suave mt-1">Total: {h(c.minutosPorDia.reduce((a, b) => a + b, 0))} h por semana</p>
+          <p className="text-xs text-cinza mt-1">Total: {h(c.minutosPorDia.reduce((a, b) => a + b, 0))} h por semana</p>
         </fieldset>
-        <h3 className="text-lg mt-2">Pomodoro</h3>
+        <h3 className="text-base font-semibold mt-2">Pomodoro</h3>
         <div className="grid grid-cols-4 gap-2">
           {(
             [
@@ -120,39 +131,40 @@ export function Ajustes() {
           <button className="botao botao-primario" onClick={() => salvar(true)}><Wand2 size={18} /> Salvar e reorganizar</button>
           <button className="botao botao-suave" onClick={() => salvar(false)}><Save size={18} /> Só salvar</button>
         </div>
-        <p className="text-xs text-tinta-suave">"Reorganizar" mantém o que você já concluiu e os blocos que você moveu à mão.</p>
+        <p className="text-xs text-cinza">No dia de consolidação não entra conteúdo novo: só revisões, questões e a revisão da semana. "Salvar e reorganizar" mantém o que você já concluiu e as atividades remarcadas à mão.</p>
       </div>
 
       <div className="flex flex-col gap-4">
-        <div className="cartao p-4 flex flex-col gap-3">
-          <h2 className="text-xl">Backup</h2>
-          <p className="text-sm text-tinta-suave">
+        <div className="cartao p-5 flex flex-col gap-3">
+          <h2 className="text-lg">Backup</h2>
+          <p className="text-sm text-cinza">
             Seus dados ficam só neste aparelho. Exporte um backup toda semana e importe no celular ou no PC para continuar de onde parou.
           </p>
           <p className="text-sm">Último backup: <b>{salvo.ultimoBackup ? salvo.ultimoBackup.split('-').reverse().join('/') : 'nunca'}</b></p>
           <div className="flex flex-wrap gap-2">
-            <button className="botao botao-menta" onClick={baixar}><Download size={18} /> Exportar backup</button>
+            <button className="botao botao-salvia" onClick={baixar}><Download size={18} /> Exportar backup</button>
             <button className="botao botao-suave" onClick={() => arquivo.current?.click()}><Upload size={18} /> Importar backup</button>
             <input ref={arquivo} type="file" accept="application/json,.json" hidden onChange={(e) => importar(e.target.files?.[0])} />
           </div>
         </div>
-        <div className="cartao p-4 flex flex-col gap-2">
-          <h2 className="text-xl">Instalar no celular</h2>
-          <p className="text-sm text-tinta-suave">
+        <div className="cartao p-5 flex flex-col gap-2">
+          <h2 className="text-lg">Instalar no celular</h2>
+          <p className="text-sm text-cinza">
             No Android (Chrome): menu ⋮ → "Instalar app". No iPhone (Safari): botão Compartilhar → "Adicionar à Tela de Início". Funciona offline 🐾
           </p>
         </div>
-        <div className="cartao p-4 flex flex-col gap-2">
-          <h2 className="text-xl">Zona de cuidado</h2>
+        <div className="cartao p-5 flex flex-col gap-2">
+          <h2 className="text-lg">Zona de cuidado</h2>
           <button
-            className="botao bg-pessego/60 hover:bg-pessego w-fit"
+            className="botao bg-alerta-50 hover:bg-alerta-50 w-fit"
             onClick={() => confirm('Apagar TODOS os dados (cronograma, progresso, questões e redações)? Exporte um backup antes!') && apagarTudo()}
           >
             <Trash2 size={18} /> Apagar todos os dados
           </button>
         </div>
-        {msg && <p className="cartao p-3 text-sm bg-menta-100" role="status">{msg}</p>}
+        {msg && <p className="cartao p-3 text-sm bg-salvia-50" role="status">{msg}</p>}
       </div>
+    </div>
     </section>
   )
 }

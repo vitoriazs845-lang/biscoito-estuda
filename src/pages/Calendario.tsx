@@ -1,255 +1,218 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import FullCalendar from '@fullcalendar/react'
-import dayGridPlugin from '@fullcalendar/daygrid'
-import timeGridPlugin from '@fullcalendar/timegrid'
-import interactionPlugin from '@fullcalendar/interaction'
-import ptBrLocale from '@fullcalendar/core/locales/pt-br'
-import type { EventInput, EventContentArg, DayCellContentArg } from '@fullcalendar/core'
-import { ChevronLeft, ChevronRight, Wand2 } from 'lucide-react'
-import { format } from 'date-fns'
-import { ModalBloco } from '../components/Calendario/ModalBloco'
-import { moverBloco, replanejar } from '../db/acoes'
-import { corBloco, ICONE_TIPO } from '../lib/cores'
-import { tituloBloco } from '../lib/blocos'
-import { hojeISO, paraHora, paraMin } from '../lib/datas'
-import { atrasados, useBlocos, useConfig } from '../lib/useDados'
+import { useMemo, useState } from 'react'
+import { addMonths, endOfMonth, endOfWeek, format, isSameMonth, parseISO, startOfMonth, startOfWeek } from 'date-fns'
+import { ptBR } from 'date-fns/locale'
+import { ChevronLeft, ChevronRight, GraduationCap, RefreshCw } from 'lucide-react'
+import { Atividade } from '../components/Atividade'
+import { Biscoito } from '../components/Biscoito/Biscoito'
+import { replanejar } from '../db/acoes'
+import { AREAS } from '../data/trilha'
+import { diaSemana, diasEntre, duracao as horas, hojeISO, iso, somaDias } from '../lib/datas'
+import { etapaAtual } from '../lib/trilha'
+import { useBlocos, useConfig, useProgresso } from '../lib/useDados'
 import { useUI } from '../store/ui'
 import type { Bloco } from '../types'
 
-type Vista = 'dayGridMonth' | 'timeGridWeek' | 'timeGridDay'
-const VISTAS: { id: Vista; rotulo: string }[] = [
-  { id: 'dayGridMonth', rotulo: 'Mês' },
-  { id: 'timeGridWeek', rotulo: 'Semana' },
-  { id: 'timeGridDay', rotulo: 'Dia' },
-]
+const maiuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
-function useEstreito() {
-  const q = '(max-width: 639px)'
-  const [v, setV] = useState(() => matchMedia(q).matches)
-  useEffect(() => {
-    const m = matchMedia(q)
-    const f = () => setV(m.matches)
-    m.addEventListener('change', f)
-    return () => m.removeEventListener('change', f)
-  }, [])
-  return v
+type EstadoDia = 'vazio' | 'pendente' | 'atrasado' | 'concluido' | 'nao-realizado'
+
+function estadoDia(l: Bloco[] | undefined, dia: string, hoje: string): EstadoDia {
+  if (!l?.length) return 'vazio'
+  const pend = l.filter((b) => b.status === 'pendente')
+  if (pend.length) return dia < hoje ? 'atrasado' : 'pendente'
+  return l.some((b) => b.status === 'feito') ? 'concluido' : 'nao-realizado'
+}
+
+const PONTO: Record<EstadoDia, string> = {
+  vazio: '',
+  pendente: 'bg-lavanda-300',
+  atrasado: 'bg-alerta',
+  concluido: 'bg-salvia-500',
+  'nao-realizado': 'border border-cinza-claro',
 }
 
 export function Calendario() {
-  const estreito = useEstreito()
   const blocos = useBlocos()
   const config = useConfig()
-  const { dizer, mostrarAviso } = useUI()
-  const cal = useRef<FullCalendar>(null)
-  const [vista, setVista] = useState<Vista>(() => (localStorage.getItem('vista') as Vista) || 'dayGridMonth')
-  const [titulo, setTitulo] = useState('')
-  const [aberto, setAberto] = useState<Bloco | null>(null)
-  const [ocupado, setOcupado] = useState(false)
+  const progresso = useProgresso()
+  const { diaSelecionado, dizer, mostrarAviso } = useUI()
   const hoje = hojeISO()
-  const nAtrasados = atrasados(blocos, hoje).length
+  const [sel, setSel] = useState(diaSelecionado ?? hoje)
+  const [mes, setMes] = useState(() => startOfMonth(parseISO(diaSelecionado ?? hoje)))
+  const [ocupado, setOcupado] = useState(false)
 
   const porDia = useMemo(() => {
-    const m = new Map<string, { total: number; feito: number }>()
+    const m = new Map<string, Bloco[]>()
     for (const b of blocos) {
-      const s = m.get(b.data) ?? { total: 0, feito: 0 }
-      s.total += b.duracaoMin
-      if (b.status !== 'pendente') s.feito += b.duracaoMin
-      m.set(b.data, s)
+      if (!m.has(b.data)) m.set(b.data, [])
+      m.get(b.data)!.push(b)
     }
+    for (const l of m.values()) l.sort((a, b) => a.hora.localeCompare(b.hora) || a.ordem - b.ordem)
     return m
   }, [blocos])
 
-  const eventos: EventInput[] = useMemo(() => {
-    const ev: EventInput[] = blocos.map((b) => {
-      const c = corBloco(b)
-      return {
-        id: b.id,
-        title: tituloBloco(b),
-        start: `${b.data}T${b.hora}`,
-        end: `${b.data}T${paraHora(paraMin(b.hora) + b.duracaoMin)}`,
-        backgroundColor: c.fundo,
-        borderColor: c.borda,
-        extendedProps: { bloco: b },
-        classNames: [
-          b.status === 'feito' ? 'evento-feito' : '',
-          b.status === 'pulado' ? 'evento-pulado' : '',
-          b.tipo === 'revisao' ? 'evento-revisao' : '',
-          b.status === 'pendente' && b.data < hoje ? 'evento-atrasado' : '',
-        ].filter(Boolean),
-      }
-    })
-    ev.push({
-      id: 'prova',
-      title: '🎓 Prova SEDUC-MA',
-      start: config.dataProva,
-      allDay: true,
-      backgroundColor: '#FFD3C4',
-      borderColor: '#E9A58C',
-      editable: false,
-    })
-    return ev
-  }, [blocos, config.dataProva, hoje])
+  const dias = diasEntre(iso(startOfWeek(startOfMonth(mes))), somaDias(iso(endOfWeek(endOfMonth(mes))), 1))
+  const deHoje = (porDia.get(hoje) ?? []).filter((b) => !b.reprogramado)
+  const minHoje = deHoje.reduce((s, b) => s + b.duracaoMin, 0)
+  const feitosHoje = deHoje.filter((b) => b.status === 'feito').length
+  const doDia = porDia.get(sel) ?? []
+  const minSel = doDia.filter((b) => !b.reprogramado).reduce((s, b) => s + b.duracaoMin, 0)
+  const pendentesAtrasados = blocos.filter((b) => b.status === 'pendente' && b.data < hoje).length
 
-  const api = () => cal.current?.getApi()
-  const trocarVista = (v: Vista, data?: Date) => {
-    setVista(v)
-    localStorage.setItem('vista', v)
-    api()?.changeView(v, data)
-  }
+  const bio = AREAS[0]
+  const etapa = etapaAtual(bio, progresso)
+  const inicioFinal = somaDias(config.dataProva, -config.diasSimuladoFinal)
+  const orientacao =
+    hoje >= config.dataProva
+      ? 'A prova chegou. Confie no caminho que você fez.'
+      : hoje >= inicioFinal
+        ? 'Reta final: simulados e revisão dos pontos mais fracos.'
+        : diaSemana(hoje) === config.diaConsolidacao && deHoje.some((b) => b.consolidacao)
+          ? 'Hoje é dia de consolidação: revisões e questões da semana, sem conteúdo novo.'
+          : etapa
+            ? `Biologia segue na Etapa ${etapa.numero} · ${etapa.titulo}.`
+            : ''
 
   const reorganizar = async () => {
     setOcupado(true)
-    const avisos = await replanejar()
+    const r = await replanejar()
     setOcupado(false)
-    mostrarAviso(avisos[0])
-    dizer('blocoFeito', 'feliz')
+    mostrarAviso(r.avisos[0])
+    if (r.reprogramados) dizer('reorganizei', 'feliz', { n: r.reprogramados })
+    else useUI.setState({ fala: 'Pronto! Recalculei tudo a partir de hoje, mantendo a ordem da trilha 🐾', humor: 'feliz' })
   }
 
-  const conteudo = (arg: EventContentArg) => {
-    const b = arg.event.extendedProps.bloco as Bloco | undefined
-    if (!b) return <span className="px-1 font-bold">{arg.event.title}</span>
-    const mes = arg.view.type === 'dayGridMonth'
-    if (mes && estreito) {
-      const c = corBloco(b)
-      return <span className="block w-2.5 h-2.5 rounded-full border" style={{ background: c.fundo, borderColor: c.borda }} title={arg.event.title} />
-    }
-    return (
-      <div className={`flex gap-1 px-1 py-0.5 overflow-hidden ${mes ? 'items-center' : 'flex-col'}`} title={`${arg.event.title} · ${b.duracaoMin} min`}>
-        <span className="evt-titulo truncate text-[11px] sm:text-xs font-semibold leading-tight">
-          {ICONE_TIPO[b.tipo]} {arg.event.title}
-        </span>
-        {!mes && <span className="text-[10px] opacity-80">{b.hora} · {b.duracaoMin} min</span>}
-      </div>
-    )
-  }
-
-  const celula = (arg: DayCellContentArg) => {
-    const d = format(arg.date, 'yyyy-MM-dd')
-    const s = porDia.get(d)
-    const pct = s && s.total ? s.feito / s.total : 0
-    return (
-      <div className="flex items-center gap-1">
-        {s && arg.view.type === 'dayGridMonth' && (
-          <svg width="14" height="14" viewBox="0 0 20 20" aria-label={`${Math.round(pct * 100)}% concluído`}>
-            <circle cx="10" cy="10" r="8" fill="none" stroke="#E3F2FB" strokeWidth="4" />
-            <circle
-              cx="10" cy="10" r="8" fill="none" stroke="#6FCFA8" strokeWidth="4" strokeLinecap="round"
-              strokeDasharray={`${pct * 50.3} 50.3`} transform="rotate(-90 10 10)"
-            />
-          </svg>
-        )}
-        <span>{arg.dayNumberText}</span>
-      </div>
-    )
+  const escolher = (d: string) => {
+    setSel(d)
+    useUI.setState({ diaSelecionado: d })
+    if (!isSameMonth(parseISO(d), mes)) setMes(startOfMonth(parseISO(d)))
   }
 
   return (
-    <section className="flex flex-col gap-3">
-      {nAtrasados > 0 && (
-        <div className="cartao bg-pessego/40 border-pessego px-4 py-3 flex flex-wrap items-center gap-3">
-          <p className="flex-1 text-sm">
-            Tem <b>{nAtrasados}</b> bloquinho{nAtrasados > 1 ? 's' : ''} atrasado{nAtrasados > 1 ? 's' : ''}. Sem problema! Posso reorganizar tudo a partir de hoje.
+    <section className="flex flex-col gap-8">
+      {/* cabeçalho */}
+      <header className="flex flex-col sm:flex-row sm:items-end gap-4 justify-between">
+        <div>
+          <h1 className="text-3xl text-tinta">Meu planejamento</h1>
+          <p className="text-sm text-cinza mt-1">{maiuscula(format(parseISO(hoje), "EEEE, d 'de' MMMM 'de' yyyy", { locale: ptBR }))}</p>
+          {orientacao && <p className="text-sm text-ardosia-700 mt-2">{orientacao}</p>}
+        </div>
+        <div className="flex items-center gap-1 self-start sm:self-auto">
+          <button className="p-2 rounded-full hover:bg-lavanda-50 text-cinza" onClick={() => setMes(addMonths(mes, -1))} aria-label="Mês anterior">
+            <ChevronLeft size={20} />
+          </button>
+          <span className="titulo text-lg min-w-[150px] text-center" aria-live="polite">{maiuscula(format(mes, 'MMMM yyyy', { locale: ptBR }))}</span>
+          <button className="p-2 rounded-full hover:bg-lavanda-50 text-cinza" onClick={() => setMes(addMonths(mes, 1))} aria-label="Próximo mês">
+            <ChevronRight size={20} />
+          </button>
+          {(!isSameMonth(mes, parseISO(hoje)) || sel !== hoje) && (
+            <button className="botao-texto ml-1" onClick={() => escolher(hoje)}>Hoje</button>
+          )}
+        </div>
+      </header>
+
+      {/* resumo do dia */}
+      <dl className="flex items-stretch divide-x divide-linha border-y border-linha py-3 text-sm" aria-label="Resumo de hoje">
+        {[
+          { v: String(deHoje.length), r: deHoje.length === 1 ? 'atividade hoje' : 'atividades hoje' },
+          { v: String(feitosHoje), r: feitosHoje === 1 ? 'concluída' : 'concluídas' },
+          { v: minHoje ? horas(minHoje) : '—', r: 'previstas' },
+        ].map((x) => (
+          <div key={x.r} className="flex-1 px-3 first:pl-0 flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
+            <dt className="sr-only">{x.r}</dt>
+            <dd className="titulo text-xl text-tinta tabular-nums">{x.v}</dd>
+            <span className="text-xs text-cinza">{x.r}</span>
+          </div>
+        ))}
+      </dl>
+
+      {pendentesAtrasados > 0 && (
+        <div className="flex flex-wrap items-center gap-3 text-sm border border-alerta/30 bg-alerta-50 rounded-xl px-4 py-2.5">
+          <p className="flex-1 text-tinta">
+            {pendentesAtrasados} atividade{pendentesAtrasados > 1 ? 's' : ''} de dias anteriores {pendentesAtrasados > 1 ? 'ficaram' : 'ficou'} pendente{pendentesAtrasados > 1 ? 's' : ''}.
           </p>
-          <button className="botao botao-primario" onClick={reorganizar} disabled={ocupado}>
-            <Wand2 size={18} /> Reorganizar
+          <button className="botao-texto !text-alerta" onClick={reorganizar} disabled={ocupado}>
+            <RefreshCw size={15} /> Reprogramar sem perder a sequência
           </button>
         </div>
       )}
 
-      <div className={`cartao p-3 sm:p-4 ${estreito ? 'cal-estreito' : ''}`}>
-        <div className="flex flex-wrap items-center gap-2 mb-3">
-          <div className="flex items-center gap-1">
-            <button className="botao botao-suave !px-3" onClick={() => api()?.prev()} aria-label="Anterior">
-              <ChevronLeft size={20} />
-            </button>
-            <button className="botao botao-suave" onClick={() => api()?.today()}>Hoje</button>
-            <button className="botao botao-suave !px-3" onClick={() => api()?.next()} aria-label="Próximo">
-              <ChevronRight size={20} />
-            </button>
-          </div>
-          <h2 className="text-lg sm:text-xl flex-1 min-w-[140px]">{titulo.charAt(0).toUpperCase() + titulo.slice(1)}</h2>
-          <div role="tablist" aria-label="Visualização" className="flex bg-ceu-100 rounded-full p-1">
-            {VISTAS.map((v) => (
-              <button
-                key={v.id}
-                role="tab"
-                aria-selected={vista === v.id}
-                onClick={() => trocarVista(v.id)}
-                className={`px-3 sm:px-4 min-h-[36px] rounded-full text-sm font-bold ${vista === v.id ? 'bg-white text-ceu-700 shadow' : 'text-tinta-suave'}`}
-              >
-                {v.rotulo}
-              </button>
-            ))}
-          </div>
-          <button className="botao botao-menta" onClick={reorganizar} disabled={ocupado} title="Redistribui o que está pendente a partir de hoje">
-            <Wand2 size={18} /> <span className="hidden md:inline">Reorganizar a partir de hoje</span>
-          </button>
+      {/* calendário mensal */}
+      <div>
+        <div className="grid grid-cols-7 text-center rotulo !tracking-wider pb-2" aria-hidden>
+          {['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'].map((d) => <span key={d}>{d}</span>)}
         </div>
-
-        <FullCalendar
-          ref={cal}
-          plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
-          initialView={vista}
-          locale={ptBrLocale}
-          headerToolbar={false}
-          height="auto"
-          events={eventos}
-          eventContent={conteudo}
-          dayCellContent={celula}
-          dayMaxEvents={estreito ? false : 4}
-          navLinks
-          navLinkDayClick={(d) => trocarVista('timeGridDay', d)}
-          dateClick={(a) => estreito && a.view.type === 'dayGridMonth' && trocarVista('timeGridDay', a.date)}
-          moreLinkText={(n) => `+${n}`}
-          editable
-          eventDurationEditable={false}
-          slotMinTime="06:00:00"
-          slotMaxTime="23:30:00"
-          scrollTime={config.horaInicio + ':00'}
-          allDayText="dia"
-          nowIndicator
-          fixedWeekCount={false}
-          datesSet={(a) => setTitulo(a.view.title)}
-          eventClick={(a) => {
-            const b = a.event.extendedProps.bloco as Bloco | undefined
-            if (b) setAberto(b)
-          }}
-          eventDrop={async (a) => {
-            const b = a.event.extendedProps.bloco as Bloco
-            const ini = a.event.start!
-            const hora = a.view.type === 'dayGridMonth' ? b.hora : format(ini, 'HH:mm')
-            await moverBloco(b.id, format(ini, 'yyyy-MM-dd'), hora)
-          }}
-        />
-        <p className="text-xs text-tinta-suave mt-3">
-          {estreito ? 'Toque num dia para ver os blocos. ' : ''}Dica: arraste um bloco para outro dia (ou horário, na vista Semana/Dia). Blocos movidos ficam fixos 📌 quando você reorganiza.
-        </p>
+        <div className="grid grid-cols-7 gap-y-1" role="grid" aria-label="Calendário do mês">
+          {dias.map((d) => {
+            const lista = porDia.get(d)
+            const est = estadoDia(lista, d, hoje)
+            const fora = !isSameMonth(parseISO(d), mes)
+            const ehHoje = d === hoje
+            const ehSel = d === sel
+            const prova = d === config.dataProva
+            const n = lista?.filter((b) => !b.reprogramado).length ?? 0
+            const feitos = lista?.filter((b) => b.status === 'feito').length ?? 0
+            return (
+              <button
+                key={d}
+                role="gridcell"
+                aria-selected={ehSel}
+                aria-label={`${format(parseISO(d), "d 'de' MMMM", { locale: ptBR })}${prova ? ', dia da prova' : ''}: ${n ? `${n} atividade${n > 1 ? 's' : ''}, ${feitos} concluída${feitos === 1 ? '' : 's'}${est === 'atrasado' ? ', com pendências' : ''}` : 'sem programação'}`}
+                onClick={() => escolher(d)}
+                className={`h-14 sm:h-16 flex flex-col items-center justify-center gap-1.5 rounded-xl border transition-colors ${
+                  ehSel ? 'border-lavanda-300 bg-lavanda-50' : 'border-transparent hover:bg-lavanda-50/60'
+                } ${fora ? 'opacity-35' : ''}`}
+              >
+                <span
+                  className={`w-8 h-8 grid place-items-center rounded-full text-sm tabular-nums ${
+                    ehHoje ? 'bg-lavanda-700 text-white font-bold' : est === 'vazio' && !prova ? 'text-cinza-claro' : 'text-tinta'
+                  }`}
+                >
+                  {Number(d.slice(8))}
+                </span>
+                {prova ? (
+                  <GraduationCap size={13} className="text-lavanda-700" aria-hidden />
+                ) : (
+                  <span className={`w-1.5 h-1.5 rounded-full ${PONTO[est]}`} aria-hidden />
+                )}
+              </button>
+            )
+          })}
+        </div>
+        <ul className="flex flex-wrap gap-x-5 gap-y-1 mt-4 text-xs text-cinza" aria-label="Legenda">
+          <li className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-lavanda-300" /> programado</li>
+          <li className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-salvia-500" /> concluído</li>
+          <li className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-alerta" /> pendente de dia anterior</li>
+          <li className="flex items-center gap-1.5"><GraduationCap size={12} className="text-lavanda-700" /> prova</li>
+        </ul>
       </div>
 
-      <Legenda />
-      {aberto && <ModalBloco bloco={blocos.find((b) => b.id === aberto.id) ?? aberto} onFechar={() => setAberto(null)} />}
+      {/* detalhamento do dia selecionado */}
+      <div className="border-t border-linha pt-6">
+        <div className="flex items-baseline justify-between gap-3 flex-wrap">
+          <h2 className="text-xl">{sel === hoje ? `Hoje, ${format(parseISO(sel), "d 'de' MMMM", { locale: ptBR })}` : maiuscula(format(parseISO(sel), "EEEE, d 'de' MMMM", { locale: ptBR }))}</h2>
+          {doDia.length > 0 && <span className="text-sm text-cinza">{doDia.filter((b) => !b.reprogramado).length} atividades · {horas(minSel)}</span>}
+        </div>
+        {doDia.some((b) => b.consolidacao) && <p className="text-sm text-ardosia-700 mt-1">Dia de consolidação: sem conteúdo novo. Revise e pratique o que estudou na semana.</p>}
+        {doDia.length ? (
+          <ul className="divide-y divide-linha mt-2">
+            {doDia.map((b) => <Atividade key={b.id} bloco={b} />)}
+          </ul>
+        ) : (
+          <div className="flex items-center gap-3 py-6 text-sm text-cinza">
+            <Biscoito humor={sel === config.dataProva ? 'comemorando' : 'dormindo'} tamanho={56} />
+            {sel === config.dataProva ? 'Dia da prova! Documento, caneta preta e confiança 💜' : sel < hoje ? 'Nada registrado neste dia.' : 'Dia livre, sem programação.'}
+          </div>
+        )}
+        <div className="mt-4 pt-4 border-t border-linha flex flex-wrap items-center gap-2 justify-between">
+          <p className="text-xs text-cinza max-w-md">
+            O cronograma segue a ordem da trilha. Se algo ficar para trás, ele é reprogramado automaticamente a partir de hoje, sem pular etapas.
+          </p>
+          <button className="botao-texto" onClick={reorganizar} disabled={ocupado}>
+            <RefreshCw size={15} /> Reorganizar a partir de hoje
+          </button>
+        </div>
+      </div>
     </section>
-  )
-}
-
-function Legenda() {
-  const itens = [
-    ['#A8E6CF', 'Biologia'],
-    ['#A9D6F5', 'Português'],
-    ['#DCD3F7', 'Matemática/RL'],
-    ['#FFF1B8', 'Maranhão'],
-    ['#FFD3C4', 'Informática'],
-    ['#CFE6F8', 'Redação'],
-    ['#FFF8DC', 'Revisão'],
-    ['#C9BCF0', 'Simulado'],
-  ]
-  return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-tinta-suave px-2" aria-label="Legenda de cores">
-      {itens.map(([c, n]) => (
-        <li key={n} className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-full border border-tinta/20" style={{ background: c }} /> {n}
-        </li>
-      ))}
-    </ul>
   )
 }

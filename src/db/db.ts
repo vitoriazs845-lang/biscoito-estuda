@@ -23,6 +23,18 @@ export class BiscoitoDB extends Dexie {
       redacoes: 'id, data',
       pomodoros: 'id, inicio',
     })
+    // v2 (trilha pedagógica): só acrescenta campos novos à configuração; nenhum dado é apagado.
+    // O replanejamento com o agendador novo acontece em acoes.ts (migrarSeNecessario).
+    this.version(2)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table('config')
+          .toCollection()
+          .modify((c: Config) => {
+            if (c.diaConsolidacao === undefined) c.diaConsolidacao = 0
+          }),
+      )
   }
 }
 

@@ -63,31 +63,30 @@ O pedido citou o Snoopy como referência de estilo. **O Snoopy é um personagem 
 
 ## 4. Identidade visual
 
-### Paleta "Azul e Menta"
-| Token | Hex | Uso |
+### Paleta "Lavanda e Sálvia" (v2, desde a reestruturação de 15/12/2026)
+Estética feminina, delicada, minimalista e sofisticada. **Poucas cores ao mesmo tempo; cor forte só com função** (atraso/alerta).
+| Token (Tailwind) | Hex | Uso |
 |---|---|---|
-| `--bg` | `#F4FAFB` | fundo geral |
-| `--surface` | `#FFFFFF` | cards |
-| `--sky-100` | `#E3F2FB` | fundos de destaque |
-| `--sky-300` | `#A9D6F5` | primária suave, dia selecionado |
-| `--sky-500` | `#6BB3E6` | botões primários |
-| `--mint-100` | `#E2F7EF` | sucesso suave |
-| `--mint-300` | `#A8E6CF` | secundária, concluído |
-| `--mint-500` | `#6FCFA8` | progresso |
-| `--butter` | `#FFF1B8` | destaque de revisão |
-| `--peach` | `#FFD3C4` | atrasado ou alerta (gentil, nunca vermelho forte) |
-| `--lilac` | `#DCD3F7` | simulados |
-| `--ink` | `#3A4A5C` | texto principal (contraste AA sobre fundo claro) |
-| `--ink-soft` | `#6B7C8F` | texto secundário |
+| `fundo` | `#FAF9F7` | fundo off-white |
+| `superficie` | `#FFFFFF` | áreas destacadas |
+| `lavanda-50/100/200/300/500/700` | `#F7F5FC` … `#66589A` | cor principal: navegação ativa, hoje, próximo passo, conteúdo novo |
+| `ardosia-*` (azul acinzentado) | `#E6ECF2` … `#4F6378` | revisões, frases de orientação |
+| `salvia-*` (verde-sálvia) | `#E5EEE3` … `#56744F` | concluído, questões, progresso |
+| `areia` / `mel` | `#F6EFE2` / `#D9B66F` | avisos suaves, estrelas de domínio, redação |
+| `alerta` / `alerta-50` | `#C4664F` / `#FBEFEB` | **só** pendências de dias anteriores e acerto < 70% |
+| `tinta` | `#36323A` | texto principal |
+| `cinza` / `cinza-claro` | `#857B72` / `#B5ADA5` | texto secundário (cinza quente) |
+| `linha` | `#ECE8E3` | bordas finas de 1 px e divisórias |
 
-**Cores por disciplina:** as 7 disciplinas de Biologia usam `mint` (cada uma com uma variação de tom do menta: 100/300/500 e intermediários); Português e Redação usam `sky`; Matemática e Raciocínio Lógico usa `lilac`; Maranhão usa `butter`; Informática usa `peach`. Os simulados usam `lilac` com um ícone próprio.
+**Cores por tipo de atividade, não por disciplina** (`lib/cores.ts`): conteúdo novo = lavanda, revisão = ardósia, questões = sálvia, redação = mel, simulado = lavanda escura. A disciplina aparece em texto (rótulo pequeno em caixa alta).
 
 ### Estilo
-- Cantos bem arredondados (`16–24px`), sombras suaves e difusas, bordas finas de 2px em tons pastel.
-- Fontes: **Nunito** (corpo) e **Fredoka** (títulos e números), ambas via `@fontsource`, empacotadas offline.
-- Ícones: Lucide (traço arredondado).
-- Microanimações leves (o Biscoito pula, confete pastel ao concluir o dia), respeitando `prefers-reduced-motion`.
-- Mobile-first, com alvos de toque de 44px ou mais.
+- Mais espaço em branco, menos cartões: seções separadas por linhas finas (`border-linha`) em vez de caixas; `.cartao` só onde há formulário ou gráfico.
+- Bordas de 1 px, sombra quase imperceptível (`shadow-sutil`), cantos 10–16 px.
+- Fontes: **Fraunces** (títulos, serifada suave) e **Nunito** (corpo), via `@fontsource`, offline. Rótulos pequenos em caixa alta com a classe `.rotulo`.
+- Ícones Lucide pequenos (traço 1,7–1,8).
+- Microanimações leves (Biscoito, balão de fala), respeitando `prefers-reduced-motion`.
+- Responsivo: barra lateral no desktop (≥ 1024 px); no celular, barra inferior com Início, Agenda, Trilha, Foco e "Mais" (Questões, Redação, Desempenho, Ajustes). Alvos de toque ≥ 40 px.
 
 ## 5. Stack técnica
 
@@ -95,10 +94,10 @@ O pedido citou o Snoopy como referência de estilo. **O Snoopy é um personagem 
 |---|---|---|
 | Build | **Vite 8** + **React 19** + **TypeScript** | rápido, simples de manter |
 | Estilo | **Tailwind CSS v4** (plugin `@tailwindcss/vite`). Os tokens ficam no bloco `@theme` de `src/styles/theme.css`; **não existe `tailwind.config`** | consistência da paleta |
-| Calendário | **FullCalendar 6.1.x** (`@fullcalendar/react` **fixado na v6**: a v7 tem outra API e embute os plugins). Plugins `daygrid`, `timegrid`, `interaction`, todos MIT | vistas Mês, Semana e Dia mais arrastar e soltar; tema sobrescrito via CSS |
+| Calendário | **grade mensal própria** em React (`pages/Calendario.tsx`). O FullCalendar foi removido na v2 | o calendário precisava ser leve: só indicadores nos dias, lista do dia abaixo |
 | Estado | **Zustand** (estado de tela e Pomodoro) + `useLiveQuery` do **dexie-react-hooks** (dados) | leve; a tela atualiza sozinha quando o banco muda |
-| Navegação | hash simples (`#/calendario`, `#/edital`…) em `store/ui.ts`, sem react-router | menos dependências |
-| Ícones | **lucide-react**; fontes Nunito e Fredoka via `@fontsource` (offline) | — |
+| Navegação | hash simples (`#/inicio`, `#/calendario`, `#/trilha`…) em `store/ui.ts`, sem react-router. `#/edital` continua funcionando (abre a Trilha) | menos dependências |
+| Ícones | **lucide-react**; fontes Nunito e Fraunces via `@fontsource` (offline) | — |
 | Persistência | **Dexie** (IndexedDB) | dados locais robustos, offline |
 | PWA | **vite-plugin-pwa** | instalação no celular, funcionamento offline |
 | Datas | **date-fns** com locale `pt-BR` | — |
@@ -154,47 +153,46 @@ type RegistroQuestoes = { id: string; data: string; topicoId: string; feitas: nu
 type SessaoPomodoro = { id: string; inicio: string; minutos: number; blocoId?: string };
 ```
 
-## 7. Funcionalidades (v1)
+## 7. Funcionalidades (v2: trilha pedagógica)
 
-### 7.1 Calendário (tela principal)
-- Vista **Mês** por padrão, com abas **Semana** e **Dia**.
-- No Mês, cada dia mostra bolinhas coloridas por disciplina e um anel de progresso do dia.
-- Na Semana e no Dia, blocos com horário, que podem ser **arrastados** para outro dia (isso marca `editadoManual`).
-- Um toque no bloco abre detalhes: tópico, marcar como feito, iniciar Pomodoro, registrar questões.
-- Contagem regressiva fixa no topo: "Faltam **X dias** para a prova 🐶".
+### 7.0 Início (painel de acompanhamento)
+Não repete o calendário. Mostra só o essencial:
+- **Próximo passo** em destaque: a próxima atividade pendente (disciplina, etapa, assunto, subtópicos, tipo, tempo) com "Começar com foco", "Marcar como concluída" e "Ver o dia".
+- Faixa de indicadores: % do edital, % de Biologia, horas acumuladas, **meta semanal** (minutos concluídos de seg a dom ÷ soma de `minutosPorDia`) e % de acerto.
+- **Próximo na trilha** (etapa atual e próximo tópico de cada área), **Próximas revisões** (24 h / 7 dias / 30 dias / extra) e **Desempenho nas questões** por área.
 
-### 7.2 Geração automática do cronograma
-Entrada: edital, `Config` e progresso. Saída: lista de `Bloco`.
-1. **Capacidade:** de `inicio` até `dataProva − diasSimuladoFinal`, somar os minutos de cada dia e dividir em blocos de `blocoMin`.
-2. **Orçamento por pontos:** depois de reservar o tempo da Redação, o restante é dividido entre as disciplinas **na proporção dos pontos** (`questoes × peso`):
+### 7.1 Meu planejamento (calendário)
+Hierarquia: cabeçalho (título "Meu planejamento", data, frase discreta de orientação, navegação entre meses) → resumo do dia (3 indicadores: atividades de hoje, concluídas, tempo previsto) → grade mensal → detalhamento do dia selecionado.
+- Grade mensal tradicional, **sem textos dentro dos dias**: só um ponto pequeno. Lavanda = programado; sálvia = tudo concluído; coral = pendente de dia anterior; contorno cinza = não realizado; sem ponto = sem programação. Hoje em círculo lavanda escuro; dia da prova com capelo.
+- Clique num dia → lista vertical das atividades: disciplina, etapa, **assunto**, **subtópicos**, tempo, **tipo** (Conteúdo novo, Revisão de 24 h/7 dias/30 dias/extra, Questões, Redação, Simulado, Revisão geral) e checkbox de conclusão.
+- "Opções" de cada atividade: Estudar com foco (Pomodoro), Registrar questões/redação, **Tive dificuldade** (gera revisão extra), Pular/Voltar, **Remarcar** para outra data (fica fixa: `editadoManual`).
+- Removidas na v2: vistas Semana/Dia e arrastar e soltar (substituídas pela lista do dia + Remarcar).
 
-   | Disciplina | Pontos | % do tempo | Tópicos | Tempo total por tópico* |
-   |---|---|---|---|---|
-   | Biologia (7 disciplinas) | 60 | 75% | 102 | ~140 min |
-   | Português | 8 | 10% | 32 | ~60 min |
-   | Matemática e RL | 4 | 5% | 30 | ~32 min |
-   | Informática | 4 | 5% | 38 | ~25 min |
-   | Maranhão | 4 | 5% | 53 | ~18 min |
+### 7.1b Minha trilha de aprendizagem (substitui o "Checklist do edital")
+Hierarquia em `src/data/trilha.ts`: **Área → Etapa (unidade temática) → Assunto → Subassunto (tópico do edital)**, com **pré-requisitos** entre etapas e **nível de domínio** (0–3 estrelas) por tópico.
+- Abas por área; "De onde comecei / Onde estou / O que vem em seguida"; linha de etapas (concluída ✓, atual, iniciada, futura, tracejada = sem tópicos no edital).
+- Cada etapa: previstos, concluídos, pendentes, desempenho (% de acerto nas questões dos seus tópicos), revisões realizadas, "Depende de…" (com quantos faltam).
+- Mantém busca, filtros (Todos, Pendentes, Concluídos, Com dificuldade), checkbox, estrelas, % de acerto e nº de revisões.
+- Marcar um tópico fora de ordem é permitido; o Biscoito só avisa qual etapa vale revisar antes (`prerequisitosPendentes`). Marcar/desmarcar reorganiza o cronograma.
+- **Base recomendada** (`complementares`): itens da sequência didática que **não constam no edital**, mostrados com esse aviso, fora do cronograma e fora do %.
 
-   \* O tempo total inclui estudo, revisões e questões, e foi calculado com ~19.200 min disponíveis.
-3. **Divisão do tempo de um tópico:** ~55% para o estudo inicial, ~25% para as revisões e ~20% para questões. Exemplos: um tópico de Biologia ≈ 75 min de estudo + 3 revisões de ~12 min + questões; um de Maranhão ≈ 10 min de estudo + 2 revisões curtas, e o app junta vários tópicos pequenos num mesmo bloco de 25–50 min. `estimativaMin` sobrescreve a duração de um tópico específico.
-   Quando a divisão oficial de Gerais for confirmada, basta trocar `questoes` no JSON e o orçamento se recalcula sozinho.
-4. **Distribuição:** intercalar disciplinas (nunca 2 blocos seguidos da mesma); cada dia tem pelo menos 1 bloco de Biologia e 1 de Gerais. Dentro de cada disciplina, seguir a ordem do edital (ex.: os conceitos de genética antes de Mendel).
-5. **Revisões espaçadas agrupadas:** ao concluir um tópico, agendar revisões em **D+1, D+7 e D+30** (tópicos com orçamento menor que 30 min recebem só D+7 e D+30), de ~10 min cada, **agrupadas em blocos de 25–50 min** do tipo `revisao` (vários tópicos por bloco). As revisões têm prioridade sobre conteúdo novo.
-6. **Redação (eliminatória, mínimo 6,0):** **1 redação por semana** (bloco de 60 min, tipo `redacao`, sky), com um checklist dos 9 critérios do edital para autoavaliação. A partir de 2 meses antes da prova, passa a **2 por semana**.
-7. **Reta final:** os últimos 14 dias ficam para revisão geral e **simulados** (blocos `simulado`, em lilás).
+**Biologia — 12 etapas** (os 102 tópicos do edital, nenhum removido ou renomeado):
+1 Fundamentos (Origem dos seres vivos) · 2 Bioquímica celular (água/sais → carboidratos e lipídios → proteínas e enzimas → vitaminas → ácidos nucleicos) · 3 Citologia (membrana e transporte → parede → citoplasma e organelas → núcleo) · 4 Metabolismo (respiração/fermentação/fotossíntese; síntese e eliminação) · 5 Divisão celular e reprodução (tipos de reprodução; gametas e gametogênese) · 6 Genética (19 tópicos: conceitos → Mendel → ABO/Rh → sexo → mutações → biotecnologia) · 7 Evolução · 8 Diversidade e classificação · **9 Botânica: o edital cadastrado não tem tópicos próprios** (etapa só com base recomendada) · 10 Zoologia e fisiologia animal (inclui embriologia, de "Reprodução") · 11 Ecologia · 12 Biologia aplicada (imunologia + microbiologia/parasitologia).
+**Gerais:** Português (Leitura → Ortografia → Morfologia → Sintaxe → Reescrita → Redação oficial), Matemática (Aritmética → Proporcionalidade → Raciocínio lógico → Estatística), Maranhão (Geografia física → humana/econômica → Sociedade e ambiente → História → Cultura e atualidades), Informática (Fundamentos → Escritório → Internet → Segurança e LGPD → IA e governo digital).
+Testes em `lib/trilha.test.ts`: todo tópico do edital aparece exatamente uma vez; pré-requisitos existem e vêm antes; dependências pedidas (ex.: genética molecular depois de ácidos nucleicos, núcleo e gametogênese).
 
-**Conta de capacidade (base: 15/12/2026 a 21/03/2027, 210 min/dia):** cerca de 96 dias, ou ~20.160 min disponíveis.
-- Redações: ~16 × 60 ≈ 960 min.
-- O restante (~19.200 min) é dividido pela tabela do item 2. Na prática, um dia de 210 min fica com **~150 min de Biologia, ~20 de Português, ~30 das outras matérias de Gerais** (alternando entre elas) e, em 1 dia por semana, a redação.
-- Como o orçamento se ajusta ao tempo disponível, sempre "cabe". Se ela começar mais tarde ou estudar menos, o tempo por tópico diminui e o app avisa quando ficar abaixo do mínimo útil (Biologia < 45 min por tópico).
-8. **Replanejar:** um botão "Reorganizar a partir de hoje" redistribui o que está pendente ou atrasado, sem tocar nos blocos `editadoManual` ou já concluídos.
-9. Se a carga não couber, o app avisa com gentileza ("Biscoito acha que está apertado: aumentar o tempo diário ou priorizar?").
-
-### 7.3 Checklist do edital
-- Árvore Disciplina → Tópicos com checkbox, nível de domínio (0 a 3 estrelinhas) e barra de progresso por disciplina e geral.
-- Filtros: não estudados, para revisar, domínio baixo.
-- O checklist mostra os 3 grupos (Específicos, Gerais, Redação) com o peso de cada um.
+### 7.2 Geração automática do cronograma (agendador v2)
+Entrada: edital, `Config`, progresso, questões e blocos mantidos. Saída: lista de `Bloco`. **Nada é sorteado.**
+1. **Uma fila por área, na ordem da trilha.** O conteúdo novo sai sempre do começo da fila; ao voltar para a área, continua de onde parou. As etapas pré-requisito terminam antes (testado).
+2. **Orçamento proporcional aos pontos × fração pendente** (Biologia 60, Português 8, Matemática 4, Maranhão 4, Informática 4), calculado só sobre os dias de conteúdo (sem o dia de consolidação). Com 210 min/dia: ~110 min por tópico de Biologia, ~47 Português, ~25 Matemática, ~20 Informática, ~14 Maranhão (tópicos pequenos são agrupados).
+3. **Divisão de um tópico:** ~55% estudo (partes de até `blocoMaxMin`), ~25% revisões, ~20% questões. As questões viram um bloco no fim de cada assunto (≥ 25 min) ou da etapa.
+4. **Ordem do dia:** revisões vencidas (no máximo 35% do dia, agrupadas por área, mín. 10 min) → **Biologia** → **uma área de Gerais** (rodízio ponderado pelo peso; ~25% do conteúdo) → redação.
+5. **Revisões espaçadas:** 24 h, 7 dias e 30 dias após concluir o tópico (só 7 e 30 se o orçamento < 30 min). Cada bloco guarda `revisaoDias` por tópico (rótulo na interface). **Revisão extra** (`revisaoDias = 0`) para tópico com dificuldade: marcado em "Tive dificuldade" ou acerto < 70% com ≥ 3 questões; uma por semana enquanto durar. Concluir uma extra grava em `revisoesExtras`, não conta como espaçada.
+6. **Dia de consolidação** (`diaConsolidacao`, padrão domingo; −1 desliga): sem conteúdo novo; revisões vencidas, "Questões da semana" (Biologia e Gerais) e "Revisão da semana" com os tópicos concluídos desde a última consolidação.
+7. **Redação** semanal (`diaRedacao`), 2 por semana nos 60 dias finais.
+8. **Reta final** (últimos `diasSimuladoFinal`): simulado a cada 3 dias; nos outros, revisões e "Revisão geral" com os **tópicos mais fracos** (acerto, dificuldade, domínio, nº de revisões), em rodízio.
+9. **Não concluiu?** Ao abrir o app, atividades pendentes de dias anteriores vão para o histórico como "não realizadas" (`status: 'pulado'`, `reprogramado: true`) e o conteúdo volta para a fila na mesma posição: a sequência pedagógica não embaralha. Tópico dividido em partes continua da parte que falta (desconta as partes já feitas). Também há o botão "Reorganizar a partir de hoje".
+10. Se não couber, aviso gentil; se o tempo de Biologia cair abaixo de 45 min/tópico, outro aviso.
 
 ### 7.3b Redação
 - Lista de redações feitas (data, tema, nº de linhas, nota da autoavaliação por critério, nota do corretor se houver).
@@ -210,10 +208,11 @@ Entrada: edital, `Config` e progresso. Saída: lista de `Bloco`.
 - Formulário rápido: tópico, feitas, acertos, fonte (ex.: "FCC 2023").
 - % de acerto por disciplina e por tópico; tópicos abaixo de 70% ganham uma revisão extra sugerida.
 
-### 7.6 Mascote interativo (Biscoito)
-Componente `<Biscoito humor="..." />` com os estados: `feliz`, `estudando`, `dormindo` (pausa), `comemorando` (dia completo ou meta), `preocupado` (atrasos, sempre gentil), `orgulhoso` (sequência de dias).
-- Balão de fala com frases rotativas em `src/data/frases.json` (incentivo, curiosidades de Biologia, lembretes de revisão).
-- Gatilhos: abrir o app, concluir um bloco, concluir o dia, sequência de 3/7/30 dias, faltar 30/7/1 dia(s) para a prova.
+### 7.6 Mascote interativo (Biscoito) — preservado
+Aparência original mantida (`components/Biscoito/Biscoito.tsx`, sem alterações no desenho). Na v2 ele mora no topo de todas as páginas (`components/Mascote.tsx`), num círculo lavanda com balão de fala de borda fina.
+- Falas em `src/data/frases.json` (todas as antigas mantidas + novas categorias: `pendentes`, `reorganizei`, `sessaoConcluida`, `revisao`, `metaSemanal`, `etapaConcluida`, `consolidacao`, `foraDeOrdem`).
+- **Sem repetição:** `sortearFrase` (store/ui.ts) evita as últimas 12 falas (guardadas em localStorage).
+- Gatilhos: abertura (boas-vindas, migração, reorganização, pendências acumuladas ≥ 3 em 7 dias, véspera, sequência, reta final, consolidação, revisões do dia, curiosidades); concluir atividade (`lib/reacoes.ts`: etapa concluída > meta semanal > dia completo > revisão > atividade); fim do foco no Pomodoro; questões com acerto baixo; tópico marcado fora de ordem.
 
 ### 7.6b Desempenho (aba "Desempenho"; "Gráficos" no menu do celular)
 - **Resumo:** horas estudadas no total, tópicos estudados (x/255), % de acerto geral, média das redações e dias seguidos.
@@ -233,34 +232,31 @@ Componente `<Biscoito humor="..." />` com os estados: `feliz`, `estudando`, `dor
 ## 8. Estrutura de pastas
 
 ```
-estudos-seduc-ma/
+biscoito-estuda/
 ├─ PLANO.md                ← este arquivo
-├─ index.html
 ├─ README.md               (como rodar e publicar)
 ├─ .github/workflows/deploy.yml (testes + build + GitHub Pages a cada push na main)
 ├─ vite.config.ts          (React, Tailwind, PWA; base './')
-├─ public/icons/           (biscoito.svg + PNGs 192/512/maskable do PWA)
+├─ public/icons/           (biscoito.svg + PNGs do PWA)
 └─ src/
-   ├─ main.tsx / App.tsx   (layout, avisos, lembrete de backup, troca de página)
+   ├─ main.tsx / App.tsx   (layout com barra lateral/inferior, Biscoito, avisos, saudação, troca de página)
    ├─ types.ts             (Edital, Bloco, Config, Progresso…)
-   ├─ data/edital.json     ← conteúdo programático (editar aqui)
+   ├─ data/edital.json     ← conteúdo programático OFICIAL (editar aqui)
+   ├─ data/trilha.ts       ← trilha: áreas, etapas, assuntos, pré-requisitos, base recomendada
    ├─ data/frases.json     ← falas do mascote
-   ├─ db/db.ts             (Dexie: schema e versões)
-   ├─ db/acoes.ts          (inicializar, replanejar, concluir bloco, mover, backup…)
-   ├─ store/ui.ts          (página atual por hash, fala/humor do Biscoito, avisos)
-   ├─ store/pomodoro.ts    (timer global: continua ao trocar de aba)
-   ├─ lib/agendador.ts     ← algoritmo da seção 7.2 (+ agendador.test.ts)
-   ├─ lib/revisoes.ts      ← D+1 / D+7 / D+30
-   ├─ lib/edital.ts        (leitura do JSON, pontos por disciplina)
-   ├─ lib/configPadrao.ts  (3,5 h/dia, 08:00, redação no sábado, reta final 14 dias)
-   ├─ lib/cores.ts         (cor de cada disciplina/tipo de bloco)
-   ├─ lib/useDados.ts      (hooks do banco, sequência de dias, atrasados)
-   ├─ lib/desempenho.ts    (dados dos gráficos; + desempenho.test.ts)
-   ├─ components/Grafico.tsx (gráfico SVG de barras/linha no estilo delineado)
-   ├─ components/Biscoito/Biscoito.tsx (SVG com 6 humores)
-   ├─ components/Cabecalho.tsx, Navegacao.tsx, Calendario/ModalBloco.tsx
-   ├─ pages/               (Calendario, Edital, Pomodoro, Questoes, Redacao, Desempenho, Ajustes)
-   └─ styles/theme.css     (tokens @theme, componentes .cartao/.botao/.campo, overrides do FullCalendar)
+   ├─ db/db.ts             (Dexie: v1 + v2 com upgrade da config)
+   ├─ db/acoes.ts          (inicializar/migrar, replanejar, status, remarcar, dificuldade, backup…)
+   ├─ store/ui.ts          (página por hash, fala/humor sem repetição, menu "Mais")
+   ├─ store/pomodoro.ts    (timer global)
+   ├─ lib/agendador.ts     ← algoritmo da seção 7.2 (+ agendador.test.ts, 17 testes)
+   ├─ lib/trilha.ts        (etapa atual, estado, resumo, pré-requisitos; + trilha.test.ts)
+   ├─ lib/revisoes.ts      (24 h / 7 / 30 dias, rótulos, regra de dificuldade)
+   ├─ lib/blocos.ts        (disciplina, etapa, assunto e subtópicos de uma atividade)
+   ├─ lib/reacoes.ts       (concluir atividade + reação do Biscoito)
+   ├─ lib/edital.ts, configPadrao.ts, cores.ts, datas.ts, useDados.ts, desempenho.ts
+   ├─ components/          (Biscoito, Mascote, Navegacao, Atividade, Grafico)
+   ├─ pages/               (Inicio, Calendario, Trilha, Pomodoro, Questoes, Redacao, Desempenho, Ajustes)
+   └─ styles/theme.css     (tokens @theme, .cartao/.botao/.campo/.rotulo)
 ```
 
 ## 9. Etapas de implementação (status em 15/12/2026: v1 construída)
@@ -277,18 +273,15 @@ estudos-seduc-ma/
 10. ✅ **Ajustes:** rotina por dia da semana, data da prova, Pomodoro, exportar/importar backup, apagar dados.
 11. ✅ **Deploy:** GitHub Pages em https://vitoriazs845-lang.github.io/biscoito-estuda/, publicado pelo GitHub Actions a cada push na `main` (repositório `vitoriazs845-lang/biscoito-estuda`). **Não** publicar como artefato do Claude: a moldura dele bloqueia service worker e downloads, e o IndexedDB pode falhar.
 13. ✅ **v1.1:** aba Desempenho com 4 gráficos e o Biscoito redesenhado com traço delineado.
+14. ✅ **v2 — reestruturação profunda:** trilha pedagógica com pré-requisitos, agendador sequencial, dia de consolidação, revisões rotuladas e extras, reprogramação automática, painel Início, calendário minimalista, nova paleta e tipografia, Biscoito integrado com falas sem repetição. Migração automática dos dados da v1 testada no navegador (nada perdido).
 12. ⏳ **Edital:** conferir no edital oficial a divisão das 20 questões de Gerais.
 
 ### Detalhes de implementação do agendador (complementam a seção 7.2)
-- **Folga de 8%** (`FATOR_FOLGA = 0.92`): o orçamento usa 92% da capacidade para absorver arredondamentos e o encaixe dos blocos nos dias. Sem isso, ~4 tópicos sobravam.
-- **Partes:** tópicos com estudo maior que `blocoMaxMin` (50) são divididos em partes (ex.: "(1/2)", "(2/2)"). O tópico só conta como estudado ao concluir a última parte.
-- **Tópicos pequenos** (estudo < 25 min) da mesma disciplina são agrupados num bloco só.
-- **Questões:** os ~20% do orçamento de cada tópico se acumulam por disciplina e viram um bloco `questoes` (25–50 min) quando passam de 25 min.
-- **Fila justa ponderada:** a cada encaixe, escolhe a disciplina com menor (minutos já servidos ÷ peso), sem repetir a anterior. Se sobra ≤ 35% do dia e ainda não houve Gerais, força um bloco de Gerais. As 7 disciplinas de Biologia são intercaladas (estudo intercalado), cada uma seguindo a ordem do edital.
-- **Revisões** ocupam no máximo 40% do dia (50% na reta final); o excedente passa para o dia seguinte.
-- **Reta final:** a cada 3 dias, um dia inteiro de simulado. Nos outros, revisões vencidas, a redação (se for o dia) e "Revisão geral" (75% Biologia / 25% Gerais).
-- **Reorganizar** (`replanejar()` em `db/acoes.ts`) mantém os blocos feitos e pulados, e os editados à mão de hoje em diante. Apaga os pendentes (inclusive atrasados) e gera de novo, com orçamento recalculado sobre o que falta. Revisões de tópicos já estudados são recalculadas a partir de `estudadoEm` e de quantas já foram feitas.
-- **Horários:** os blocos começam em `horaInicio`, com `pausaEntreBlocosMin` entre eles, e pulam os horários ocupados por blocos fixos.
+- **Folga de 8%** (`FATOR_FOLGA = 0.92`) sobre a capacidade dos dias de conteúdo.
+- **Blocos fixos:** feitos, pulados e remarcados à mão (de hoje em diante) não são tocados; um tópico já num bloco de estudo remarcado não é agendado de novo.
+- **Migração v1 → v2:** `config.versaoAgendador` ausente ou < 2 → `replanejar()` uma vez ao abrir (também após importar backup antigo). O Dexie v2 só acrescenta `diaConsolidacao`. `obterConfig`/`useConfig` completam campos novos com os padrões.
+- `inicializar()` tem trava contra execução dupla (StrictMode).
+- **Horários:** começam em `horaInicio`, com `pausaEntreBlocosMin`, pulando os blocos fixos. Remarcar coloca o bloco depois do último do dia escolhido.
 
 ## 10. Fora do escopo da v1 (ideias futuras)
 - Sincronização na nuvem e login (ex.: Supabase).
@@ -299,12 +292,12 @@ estudos-seduc-ma/
 
 ## 11. Guia rápido para futuras sessões
 - **Mudar questões/pesos:** campos `questoes` e `peso` de cada disciplina em `edital.json`; o orçamento de tempo (7.2, item 2) é recalculado a partir deles.
-- **Mudar o conteúdo do edital:** editar só `src/data/edital.json`; o agendador lê dele. Mantenha os `id` dos tópicos já existentes, porque o progresso salvo aponta para eles. Ao adicionar um tópico, use um id novo (ex.: `bio-genetica-20`) em vez de renumerar.
+- **Mudar o conteúdo do edital:** editar `src/data/edital.json` e encaixar o tópico novo em `src/data/trilha.ts` (o teste da trilha falha se faltar). Mantenha os `id` dos tópicos já existentes, porque o progresso salvo aponta para eles. Ao adicionar um tópico, use um id novo (ex.: `bio-genetica-20`) em vez de renumerar.
 - **Repositório oficial:** `vitoriazs845-lang/biscoito-estuda`. A pasta `estudos-seduc-ma` da primeira sessão é uma cópia antiga; trabalhe no repositório.
 - **Publicar:** basta fazer push na `main`. O workflow roda os testes, gera o build e publica no Pages em ~2 min.
 - **Rodar:** `npm install`, depois `npm run dev` (desenvolvimento), `npm test` (agendador) e `npm run build` (gera `dist/`).
-- **Mudar cores:** bloco `@theme` em `src/styles/theme.css` (classes `bg-ceu-100`, `text-menta-700` etc.) e `src/lib/cores.ts` (cores das disciplinas no calendário).
-- **Dependências:** mantenha `@fullcalendar/react` na v6 junto com `@fullcalendar/core` 6.x.
+- **Mudar cores:** bloco `@theme` em `src/styles/theme.css` (classes `bg-lavanda-50`, `text-salvia-700`, `text-cinza` etc.) e `src/lib/cores.ts` (cor de cada tipo de atividade).
+- **Mudar a ordem pedagógica:** `src/data/trilha.ts` (mover assuntos/etapas, pré-requisitos). Rode `npm test`: o teste garante que todo tópico do edital continua lá uma única vez.
 - **Mudar a lógica do cronograma:** `src/lib/agendador.ts`; rodar `npm test` antes de publicar.
 - **Novas falas do mascote:** `src/data/frases.json`.
 - **Mudou o schema do banco?** Criar uma nova versão no Dexie com migração; nunca apagar os dados da usuária.
@@ -331,4 +324,12 @@ estudos-seduc-ma/
 | 15/12/2026 | Biscoito redesenhado com traço delineado (2,6 / 1,4), coleira com coração, risquinhos nas bochechas; ícones regerados | pedido da usuária: "desenho todo delineadinho e bonitinho" |
 | 15/12/2026 | Aba Desempenho com 4 gráficos SVG próprios (sem biblioteca), uma série por gráfico e referência tracejada cinza | evolução semanal pedida pela usuária; mesmo traço do mascote |
 | 15/12/2026 | Menu do celular com rótulos curtos (Agenda, Timer, Gráficos) | 7 abas precisam caber em 390 px |
+| 15/12/2026 | **v2: reestruturação profunda** pedida pela usuária | o cronograma parecia aleatório e o calendário poluído |
+| 15/12/2026 | Trilha em 12 etapas de Biologia (sequência proposta pela usuária) mapeando os 102 tópicos oficiais; itens fora do edital só como "base recomendada" | não inventar exigências da banca; nenhum tópico removido |
+| 15/12/2026 | Botânica sem tópicos do edital: etapa exibida, sem agendamento | o edital cadastrado não tem tópicos próprios de Botânica |
+| 15/12/2026 | Uma fila sequencial por área no lugar da fila justa entre 11 disciplinas | as 7 disciplinas de Biologia intercaladas pareciam aleatórias |
+| 15/12/2026 | Dia: revisões → Biologia → 1 área de Gerais → redação; domingo de consolidação | constância e consolidação semanal sem quebrar a sequência |
+| 15/12/2026 | Atividades não feitas viram "não realizadas" no histórico e são reprogramadas automaticamente ao abrir | não perder histórico nem embaralhar a trilha |
+| 15/12/2026 | Paleta Lavanda e Sálvia, Fraunces + Nunito, menos cartões; FullCalendar removido (grade própria) | pedido de interface limpa e sofisticada |
+| 15/12/2026 | Biscoito preservado (mesmo desenho), em espaço fixo no topo, com falas novas e sem repetição | pedido explícito da usuária |
 | — | **Pendente:** confirmar no edital oficial a divisão das 20 questões de Gerais | não consta nas fontes |

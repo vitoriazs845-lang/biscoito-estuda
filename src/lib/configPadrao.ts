@@ -12,6 +12,8 @@ export function configPadrao(hoje: string): Config {
     blocoMaxMin: 50,
     diasSimuladoFinal: 14,
     diaRedacao: 6,
+    diaConsolidacao: 0,
+    versaoAgendador: 2,
     pomodoro: { foco: 25, pausa: 5, pausaLonga: 15, ciclosAteLonga: 4 },
   }
 }

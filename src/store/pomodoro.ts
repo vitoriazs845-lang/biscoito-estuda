@@ -66,7 +66,7 @@ export const usePomodoro = create<EstadoPomodoro>((set, get) => {
       if (registrar) registrarPomodoro(duracoes.foco, blocoId)
       const novosCiclos = ciclos + 1
       const proxima: Fase = novosCiclos % duracoes.ciclosAteLonga === 0 ? 'pausaLonga' : 'pausa'
-      useUI.getState().dizer('pausa', 'dormindo')
+      useUI.getState().dizer(Math.random() < 0.7 ? 'sessaoConcluida' : 'pausa', 'dormindo')
       notificar('Pausa! Estica as patinhas 🐾')
       set({ ciclos: novosCiclos, fase: proxima, restanteSeg: segundos(proxima, duracoes) })
       comecar()

@@ -2,7 +2,8 @@
 
 Web app (PWA) que monta e acompanha o cronograma de estudos para o concurso de
 **Professora de Biologia da SEDUC-MA** (Concurso Unificado MA 2026, banca FCC),
-em formato de calendário, com o mascote original **Biscoito**.
+organizado como uma **trilha de aprendizagem** (do básico ao avançado, com pré-requisitos),
+com painel de acompanhamento, calendário e o mascote original **Biscoito**.
 
 Todas as decisões do projeto estão em [`PLANO.md`](./PLANO.md). Leia antes de mudar algo.
 
@@ -20,7 +21,7 @@ npm run dev
 
 Depois, abra o endereço que aparecer (normalmente http://localhost:5173).
 
-## Testes do agendador
+## Testes (agendador, trilha e desempenho)
 
 ```bash
 npm test

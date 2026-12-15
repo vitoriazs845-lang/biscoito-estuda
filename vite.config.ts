@@ -18,8 +18,8 @@ export default defineConfig({
         short_name: 'Biscoito Estuda',
         description: 'Roteiro de estudos para o concurso SEDUC-MA (Professora de Biologia)',
         lang: 'pt-BR',
-        theme_color: '#A8E6CF',
-        background_color: '#F4FAFB',
+        theme_color: '#FAF9F7',
+        background_color: '#FAF9F7',
         display: 'standalone',
         start_url: './',
         icons: [

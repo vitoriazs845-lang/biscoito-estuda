@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Pause, Play, RotateCcw, SkipForward, Check } from 'lucide-react'
 import { Biscoito } from '../components/Biscoito/Biscoito'
-import { definirStatus } from '../db/acoes'
+import { concluirBloco } from '../lib/reacoes'
 import { tituloBloco } from '../lib/blocos'
 import { hojeISO, iso, somaDias } from '../lib/datas'
 import { useBlocos, useConfig, usePomodoros } from '../lib/useDados'
@@ -15,7 +15,7 @@ export function Pomodoro() {
   const blocos = useBlocos()
   const sessoes = usePomodoros()
   const p = usePomodoro()
-  const { blocoPomodoro, dizer } = useUI()
+  const { blocoPomodoro } = useUI()
 
   useEffect(() => {
     p.configurar(config.pomodoro)
@@ -47,19 +47,24 @@ export function Pomodoro() {
 
   const R = 110
   const C = 2 * Math.PI * R
-  const corFase = p.fase === 'foco' ? '#6BB3E6' : '#6FCFA8'
+  const corFase = p.fase === 'foco' ? '#9A8CC8' : '#8EAA8A'
 
   return (
-    <section className="grid gap-4 md:grid-cols-[1fr_320px]">
+    <section className="flex flex-col gap-8">
+      <header>
+        <h1 className="text-3xl text-tinta">Foco</h1>
+        <p className="text-sm text-cinza mt-1">Sessões de estudo com pausas. Vincule a uma atividade do dia para concluí-la ao final.</p>
+      </header>
+      <div className="grid gap-5 md:grid-cols-[1fr_320px]">
       <div className="cartao p-6 flex flex-col items-center gap-4">
-        <span className={`px-4 py-1 rounded-full text-sm font-bold ${p.fase === 'foco' ? 'bg-ceu-100 text-ceu-700' : 'bg-menta-100 text-menta-700'}`}>
+        <span className={`px-4 py-1 rounded-full text-sm font-bold ${p.fase === 'foco' ? 'bg-lavanda-50 text-lavanda-700' : 'bg-salvia-50 text-salvia-700'}`}>
           {NOME_FASE[p.fase]} · ciclo {p.ciclos + (p.fase === 'foco' ? 1 : 0)}
         </span>
         <div className="relative w-[260px] h-[260px]">
           <svg viewBox="0 0 260 260" className="absolute inset-0" aria-hidden>
-            <circle cx="130" cy="130" r={R} fill="none" stroke="#E3F2FB" strokeWidth="16" />
+            <circle cx="130" cy="130" r={R} fill="none" stroke="#EFEBF8" strokeWidth="10" />
             {frac > 0.002 && <circle
-              cx="130" cy="130" r={R} fill="none" stroke={corFase} strokeWidth="16" strokeLinecap="round"
+              cx="130" cy="130" r={R} fill="none" stroke={corFase} strokeWidth="10" strokeLinecap="round"
               strokeDasharray={`${frac * C} ${C}`} transform="rotate(-90 130 130)" style={{ transition: 'stroke-dasharray 0.5s' }}
             />}
           </svg>
@@ -82,15 +87,14 @@ export function Pomodoro() {
           {bloco ? (
             <div className="bg-fundo rounded-2xl p-3 flex items-center gap-3">
               <div className="flex-1 min-w-0">
-                <p className="text-xs text-tinta-suave">Estudando agora</p>
+                <p className="text-xs text-cinza">Estudando agora</p>
                 <p className="font-bold truncate">{tituloBloco(bloco)}</p>
               </div>
               {bloco.status !== 'feito' && (
                 <button
-                  className="botao botao-menta"
+                  className="botao botao-salvia"
                   onClick={async () => {
-                    await definirStatus(bloco, 'feito')
-                    dizer('blocoFeito', 'comemorando')
+                    await concluirBloco(bloco)
                     usePomodoro.setState({ blocoId: undefined })
                   }}
                 >
@@ -101,7 +105,7 @@ export function Pomodoro() {
           ) : (
             proximos.length > 0 && (
               <label className="flex flex-col gap-1 text-sm">
-                <span className="text-tinta-suave">Vincular a um bloco de hoje (opcional)</span>
+                <span className="text-cinza">Vincular a um bloco de hoje (opcional)</span>
                 <select className="campo" value="" onChange={(e) => usePomodoro.setState({ blocoId: e.target.value || undefined })}>
                   <option value="">Escolha um bloco…</option>
                   {proximos.map((b) => (
@@ -112,13 +116,13 @@ export function Pomodoro() {
             )
           )}
         </div>
-        <p className="text-xs text-tinta-suave text-center">
+        <p className="text-xs text-cinza text-center">
           {p.duracoes.foco} min de foco · {p.duracoes.pausa} min de pausa · pausa longa de {p.duracoes.pausaLonga} min a cada {p.duracoes.ciclosAteLonga} ciclos. O timer continua se você trocar de aba no app.
         </p>
       </div>
 
-      <aside className="cartao p-4 flex flex-col gap-4">
-        <h3 className="text-lg">Suas horas</h3>
+      <aside className="cartao p-5 flex flex-col gap-4">
+        <h3 className="text-base font-semibold">Suas horas</h3>
         <div className="grid grid-cols-3 gap-2 text-center">
           <Num v={`${minDia(hoje)}m`} r="hoje" />
           <Num v={`${(minSemana / 60).toFixed(1).replace('.', ',')}h`} r="7 dias" />
@@ -129,21 +133,22 @@ export function Pomodoro() {
             const m = minDia(d)
             return (
               <div key={d} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-                <span className="text-[10px] text-tinta-suave">{m || ''}</span>
-                <div className="w-full rounded-t-lg bg-menta-300" style={{ height: `${(m / max) * 100}%`, minHeight: m ? 4 : 2, opacity: m ? 1 : 0.3 }} />
-                <span className="text-[10px] text-tinta-suave">{['D', 'S', 'T', 'Q', 'Q', 'S', 'S'][new Date(d + 'T12:00').getDay()]}</span>
+                <span className="text-[10px] text-cinza">{m || ''}</span>
+                <div className="w-full rounded-t-lg bg-salvia-300" style={{ height: `${(m / max) * 100}%`, minHeight: m ? 4 : 2, opacity: m ? 1 : 0.3 }} />
+                <span className="text-[10px] text-cinza">{['D', 'S', 'T', 'Q', 'Q', 'S', 'S'][new Date(d + 'T12:00').getDay()]}</span>
               </div>
             )
           })}
         </div>
       </aside>
+    </div>
     </section>
   )
 }
 
 const Num = ({ v, r }: { v: string; r: string }) => (
-  <div className="bg-ceu-100 rounded-2xl py-2">
-    <div className="titulo text-xl text-ceu-700">{v}</div>
-    <div className="text-[11px] text-tinta-suave">{r}</div>
+  <div className="bg-lavanda-50 rounded-2xl py-2">
+    <div className="titulo text-xl text-lavanda-700">{v}</div>
+    <div className="text-[11px] text-cinza">{r}</div>
   </div>
 )

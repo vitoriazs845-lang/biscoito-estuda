@@ -1,29 +1,49 @@
 @import 'tailwindcss';
 
-/* Tokens da paleta "Azul e Menta" — ver PLANO.md, seção 4 */
+/*
+ * Paleta "Lavanda e Sálvia" — ver PLANO.md, seção 4.
+ * Fundo off-white, lavanda suave, azul acinzentado (ardósia), verde-sálvia e cinza quente.
+ * Cor forte (coral) só quando há função: atividade atrasada ou alerta.
+ */
 @theme {
-  --color-fundo: #f4fafb;
+  --color-fundo: #faf9f7;
   --color-superficie: #ffffff;
-  --color-ceu-100: #e3f2fb;
-  --color-ceu-300: #a9d6f5;
-  --color-ceu-500: #6bb3e6;
-  --color-ceu-700: #2f7fb8;
-  --color-menta-100: #e2f7ef;
-  --color-menta-300: #a8e6cf;
-  --color-menta-500: #6fcfa8;
-  --color-menta-700: #2e8f69;
-  --color-manteiga: #fff1b8;
-  --color-pessego: #ffd3c4;
-  --color-lilas: #dcd3f7;
-  --color-tinta: #3a4a5c;
-  --color-tinta-suave: #5f7083;
-  --color-borda: #d6e9f2;
+
+  --color-lavanda-50: #f7f5fc;
+  --color-lavanda-100: #efebf8;
+  --color-lavanda-200: #e2dcf1;
+  --color-lavanda-300: #cfc6e8;
+  --color-lavanda-500: #9a8cc8;
+  --color-lavanda-700: #66589a;
+
+  --color-ardosia-50: #f3f6f9;
+  --color-ardosia-100: #e6ecf2;
+  --color-ardosia-300: #bfcbd8;
+  --color-ardosia-500: #8195ab;
+  --color-ardosia-700: #4f6378;
+
+  --color-salvia-50: #f2f6f1;
+  --color-salvia-100: #e5eee3;
+  --color-salvia-300: #bcd0b9;
+  --color-salvia-500: #8eaa8a;
+  --color-salvia-700: #56744f;
+
+  --color-areia: #f6efe2;
+  --color-mel: #d9b66f;
+
+  --color-alerta: #c4664f;
+  --color-alerta-50: #fbefeb;
+
+  --color-tinta: #36323a;
+  --color-cinza: #857b72;
+  --color-cinza-claro: #b5ada5;
+  --color-linha: #ece8e3;
 
   --font-sans: 'Nunito', system-ui, sans-serif;
-  --font-titulo: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --font-titulo: 'Fraunces', Georgia, serif;
 
-  --radius-fofo: 20px;
-  --shadow-fofa: 0 6px 20px -8px rgb(107 179 230 / 0.35);
+  --radius-suave: 14px;
+  --shadow-sutil: 0 1px 2px rgb(54 50 58 / 0.04), 0 1px 1px rgb(54 50 58 / 0.02);
 }
 
 html,
@@ -32,6 +52,7 @@ body {
   color: var(--color-tinta);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -39,19 +60,31 @@ h2,
 h3,
 .titulo {
   font-family: var(--font-titulo);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  font-variation-settings: 'SOFT' 100;
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-ceu-500);
+  outline: 2px solid var(--color-lavanda-500);
   outline-offset: 2px;
   border-radius: 8px;
 }
 
+/* rótulo pequeno em caixa alta (disciplina, seção) */
+.rotulo {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-cinza);
+}
+
 .cartao {
   background: var(--color-superficie);
-  border: 2px solid var(--color-borda);
-  border-radius: var(--radius-fofo);
-  box-shadow: var(--shadow-fofa);
+  border: 1px solid var(--color-linha);
+  border-radius: var(--radius-suave);
+  box-shadow: var(--shadow-sutil);
 }
 
 .botao {
@@ -59,48 +92,73 @@ h3,
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  min-height: 44px;
-  padding: 0 1.1rem;
+  min-height: 40px;
+  padding: 0 1rem;
   border-radius: 999px;
   font-weight: 700;
-  transition: transform 0.15s, background 0.15s;
+  font-size: 0.875rem;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
-.botao:active {
-  transform: scale(0.97);
+.botao:disabled {
+  opacity: 0.55;
 }
 .botao-primario {
-  background: var(--color-ceu-500);
+  background: var(--color-lavanda-700);
   color: #fff;
 }
 .botao-primario:hover {
-  background: var(--color-ceu-700);
+  background: #574a88;
 }
-.botao-menta {
-  background: var(--color-menta-300);
-  color: var(--color-tinta);
+.botao-salvia {
+  background: var(--color-salvia-100);
+  color: var(--color-salvia-700);
 }
-.botao-menta:hover {
-  background: var(--color-menta-500);
+.botao-salvia:hover {
+  background: var(--color-salvia-300);
 }
 .botao-suave {
-  background: var(--color-ceu-100);
+  background: transparent;
+  border: 1px solid var(--color-linha);
   color: var(--color-tinta);
 }
 .botao-suave:hover {
-  background: var(--color-ceu-300);
+  background: var(--color-lavanda-50);
+  border-color: var(--color-lavanda-200);
+}
+.botao-texto {
+  min-height: 36px;
+  padding: 0 0.6rem;
+  color: var(--color-lavanda-700);
+  font-weight: 700;
+  font-size: 0.875rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.botao-texto:hover {
+  background: var(--color-lavanda-50);
 }
 
 .campo {
-  min-height: 44px;
+  min-height: 42px;
   width: 100%;
-  border: 2px solid var(--color-borda);
-  border-radius: 14px;
-  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--color-linha);
+  border-radius: 10px;
+  padding: 0.4rem 0.75rem;
   background: #fff;
+  color: var(--color-tinta);
 }
 .campo:focus {
-  border-color: var(--color-ceu-500);
+  border-color: var(--color-lavanda-500);
   outline: none;
+  box-shadow: 0 0 0 3px var(--color-lavanda-100);
+}
+
+.check {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--color-salvia-500);
 }
 
 /* ---------- Biscoito ---------- */
@@ -114,6 +172,9 @@ h3,
 .biscoito-zz {
   animation: flutuar 2.4s ease-in-out infinite;
 }
+.fala-entra {
+  animation: surgir 0.35s ease-out;
+}
 @keyframes abanar {
   0%, 100% { transform: rotate(0deg); }
   50% { transform: rotate(-14deg); }
@@ -126,6 +187,10 @@ h3,
   0%, 100% { transform: translateY(0); opacity: 1; }
   50% { transform: translateY(-4px); opacity: 0.6; }
 }
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;
@@ -133,83 +198,10 @@ h3,
   }
 }
 
-/* ---------- FullCalendar em tons pastel ---------- */
-.fc {
-  --fc-border-color: var(--color-borda);
-  --fc-today-bg-color: var(--color-ceu-100);
-  --fc-page-bg-color: transparent;
-  --fc-neutral-bg-color: var(--color-fundo);
-  --fc-event-text-color: var(--color-tinta);
-  --fc-now-indicator-color: var(--color-ceu-500);
-  font-size: 0.85rem;
+/* rolagem horizontal discreta (linha da trilha) */
+.sem-barra {
+  scrollbar-width: none;
 }
-.fc .fc-scrollgrid {
-  border-radius: 16px;
-  overflow: hidden;
-}
-.fc .fc-col-header-cell-cushion {
-  font-family: var(--font-titulo);
-  font-weight: 500;
-  color: var(--color-tinta-suave);
-  text-transform: lowercase;
-  padding: 6px 0;
-}
-.fc .fc-daygrid-day-number {
-  color: var(--color-tinta);
-  font-weight: 700;
-}
-.fc .fc-event {
-  border-radius: 10px;
-  border-width: 1.5px;
-  cursor: pointer;
-}
-.fc .fc-daygrid-event {
-  white-space: normal;
-}
-.fc .evento-feito {
-  opacity: 0.55;
-}
-.fc .evento-feito .fc-event-title,
-.fc .evento-feito .evt-titulo {
-  text-decoration: line-through;
-}
-.fc .evento-pulado {
-  opacity: 0.4;
-}
-.fc .evento-revisao {
-  border-style: dashed !important;
-}
-.fc .evento-atrasado {
-  box-shadow: inset 4px 0 0 var(--color-pessego);
-}
-.fc .fc-daygrid-more-link {
-  color: var(--color-ceu-700);
-  font-weight: 700;
-}
-.fc .fc-timegrid-slot {
-  height: 2.2em;
-}
-
-/* Mês no celular: bolinhas coloridas no lugar dos títulos */
-.cal-estreito .fc-dayGridMonth-view .fc-daygrid-day-events {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  padding: 2px 4px 4px;
-  min-height: 0;
-}
-.cal-estreito .fc-dayGridMonth-view .fc-daygrid-event-harness {
-  margin: 0 !important;
-}
-.cal-estreito .fc-dayGridMonth-view .fc-daygrid-event {
-  background: none !important;
-  border: 0 !important;
-  margin: 0 !important;
-  padding: 0;
-}
-.cal-estreito .fc-dayGridMonth-view .fc-daygrid-day-frame {
-  min-height: 64px;
-}
-.cal-estreito .fc-daygrid-day-top {
-  font-size: 0.8rem;
+.sem-barra::-webkit-scrollbar {
+  display: none;
 }

@@ -45,20 +45,21 @@ export function Desempenho() {
   ]
 
   return (
-    <section className="flex flex-col gap-4">
-      <div className="cartao p-4 flex flex-col gap-3">
-        <h2 className="text-xl">Seu desempenho</h2>
-        <ul className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-          {tiles.map((t, i) => (
-            <li key={t.r} className={`bg-ceu-100 border-2 border-ceu-300/60 rounded-2xl px-3 py-2 ${i === tiles.length - 1 ? 'col-span-2 sm:col-span-1' : ''}`}>
-              <div className="titulo text-2xl text-ceu-700 leading-tight">{t.v}</div>
-              <div className="text-xs text-tinta-suave">{t.r}</div>
-            </li>
-          ))}
-        </ul>
-      </div>
+    <section className="flex flex-col gap-8">
+      <header>
+        <h1 className="text-3xl text-tinta">Desempenho</h1>
+        <p className="text-sm text-cinza mt-1">Sua evolução semana a semana: horas, cobertura do edital, questões e redações.</p>
+      </header>
+      <ul className="grid grid-cols-2 sm:grid-cols-5 gap-y-4 border-y border-linha py-4">
+        {tiles.map((t, i) => (
+          <li key={t.r} className={`px-3 sm:px-4 border-linha ${i % 2 === 1 ? 'border-l' : ''} sm:border-l sm:first:border-l-0 ${i === tiles.length - 1 ? 'col-span-2 sm:col-span-1 border-l-0' : ''}`}>
+            <div className="titulo text-2xl text-tinta tabular-nums leading-tight">{t.v}</div>
+            <div className="text-xs text-cinza">{t.r}</div>
+          </li>
+        ))}
+      </ul>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2">
         <Cartao
           titulo="Horas estudadas por semana"
           resumo={semanaAtual ? `Esta semana: ${num(semanaAtual.valor ?? 0)} h de ${num(semanaAtual.meta ?? 0)} h planejadas.` : ''}
@@ -67,7 +68,7 @@ export function Desempenho() {
           <Grafico
             tipo="barras"
             pontos={horas.map((p) => ({ rotulo: p.rotulo, valor: p.valor, ref: p.meta }))}
-            cor="#A9D6F5"
+            cor="#CFC6E8"
             formatar={(v) => `${num(v, v % 1 ? 1 : 0)} h`}
             nomeSerie="Horas feitas"
             nomeRef="meta da rotina"
@@ -89,7 +90,7 @@ export function Desempenho() {
           <Grafico
             tipo="linha"
             pontos={cobertura.map((p) => ({ rotulo: p.rotulo, valor: p.valor, ref: p.meta }))}
-            cor="#6BB3E6"
+            cor="#66589A"
             formatar={(v) => String(Math.round(v))}
             nomeSerie="Estudados"
             nomeRef="plano"
@@ -105,7 +106,7 @@ export function Desempenho() {
           <Grafico
             tipo="linha"
             pontos={acerto.map((p) => ({ rotulo: p.rotulo, valor: p.valor, dica: p.detalhe }))}
-            cor="#6FCFA8"
+            cor="#8EAA8A"
             formatar={(v) => `${Math.round(v)}%`}
             nomeSerie="Acerto"
             refConstante={{ valor: META_ACERTO, rotulo: `meta ${META_ACERTO}%` }}
@@ -128,7 +129,7 @@ export function Desempenho() {
           <Grafico
             tipo="linha"
             pontos={notas.map((n) => ({ rotulo: n.rotulo, valor: n.nota, dica: n.tema }))}
-            cor="#C9BCF0"
+            cor="#8195AB"
             formatar={(v) => num(v)}
             nomeSerie="Nota"
             refConstante={{ valor: NOTA_MIN, rotulo: `mínimo ${num(NOTA_MIN)}` }}
@@ -143,16 +144,16 @@ export function Desempenho() {
 
 function Cartao({ titulo, resumo, vazio, children }: { titulo: string; resumo: string; vazio?: string; children: React.ReactNode }) {
   return (
-    <div className="cartao p-4 flex flex-col gap-2 min-w-0">
+    <div className="cartao p-5 flex flex-col gap-2 min-w-0">
       <h3 className="text-lg leading-tight">{titulo}</h3>
       {vazio ? (
         <div className="flex items-center gap-3 py-6">
           <Biscoito humor="feliz" tamanho={72} className="shrink-0" />
-          <p className="text-sm text-tinta-suave">{vazio}</p>
+          <p className="text-sm text-cinza">{vazio}</p>
         </div>
       ) : (
         <>
-          {resumo && <p className="text-sm text-tinta-suave">{resumo}</p>}
+          {resumo && <p className="text-sm text-cinza">{resumo}</p>}
           {children}
         </>
       )}
