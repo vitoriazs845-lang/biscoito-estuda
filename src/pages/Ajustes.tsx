@@ -1,0 +1,158 @@
+import { useEffect, useRef, useState } from 'react'
+import { Download, Upload, Save, Wand2, Trash2 } from 'lucide-react'
+import { apagarTudo, exportarBackup, importarBackup, replanejar, salvarConfig } from '../db/acoes'
+import { useConfig } from '../lib/useDados'
+import { useUI } from '../store/ui'
+import type { Config } from '../types'
+
+const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
+
+export function Ajustes() {
+  const salvo = useConfig()
+  const [c, setC] = useState<Config>(salvo)
+  const [msg, setMsg] = useState('')
+  const arquivo = useRef<HTMLInputElement>(null)
+  const { mostrarAviso, dizer } = useUI()
+
+  useEffect(() => setC(salvo), [salvo])
+
+  const set = <K extends keyof Config>(k: K, v: Config[K]) => setC({ ...c, [k]: v })
+  const salvar = async (reorganizar: boolean) => {
+    await salvarConfig(c)
+    if (reorganizar) {
+      const avisos = await replanejar()
+      mostrarAviso(avisos[0])
+      setMsg('Configurações salvas e cronograma reorganizado a partir de hoje ✨')
+    } else setMsg('Configurações salvas 💾')
+    dizer('blocoFeito', 'feliz')
+  }
+
+  const baixar = async () => {
+    const blob = await exportarBackup()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `biscoito-estuda-backup-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+    setMsg('Backup baixado! Guarde num lugar seguro (Drive, e-mail…) 💙')
+  }
+
+  const importar = async (f?: File) => {
+    if (!f) return
+    if (!confirm('Importar este backup vai SUBSTITUIR todos os dados deste aparelho. Continuar?')) return
+    try {
+      await importarBackup(await f.text())
+      setMsg('Backup importado com sucesso 🐶')
+    } catch (e) {
+      setMsg((e as Error).message)
+    }
+  }
+
+  const h = (min: number) => (min / 60).toString().replace('.', ',')
+
+  return (
+    <section className="grid gap-4 lg:grid-cols-2">
+      <div className="cartao p-4 flex flex-col gap-3">
+        <h2 className="text-xl">Rotina e prova</h2>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="flex flex-col gap-1 text-sm">Data da prova
+            <input className="campo" type="date" value={c.dataProva} onChange={(e) => set('dataProva', e.target.value)} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">Começar em
+            <input className="campo" type="date" value={c.inicio} onChange={(e) => set('inicio', e.target.value)} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">Horário de início
+            <input className="campo" type="time" value={c.horaInicio} onChange={(e) => set('horaInicio', e.target.value)} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">Pausa entre blocos (min)
+            <input className="campo" type="number" min={0} max={60} value={c.pausaEntreBlocosMin} onChange={(e) => set('pausaEntreBlocosMin', Number(e.target.value))} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">Dia da redação
+            <select className="campo" value={c.diaRedacao} onChange={(e) => set('diaRedacao', Number(e.target.value))}>
+              {DIAS.map((d, i) => <option key={d} value={i}>{d}</option>)}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-sm">Dias de reta final
+            <input className="campo" type="number" min={0} max={45} value={c.diasSimuladoFinal} onChange={(e) => set('diasSimuladoFinal', Number(e.target.value))} />
+          </label>
+        </div>
+        <fieldset>
+          <legend className="text-sm mb-1">Tempo de estudo por dia (horas)</legend>
+          <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+            {DIAS.map((d, i) => (
+              <label key={d} className="flex flex-col gap-1 text-xs text-center">
+                {d.slice(0, 3)}
+                <input
+                  className="campo text-center !px-1"
+                  type="number"
+                  step="0.5"
+                  min={0}
+                  max={12}
+                  value={String(c.minutosPorDia[i] / 60)}
+                  onChange={(e) => {
+                    const m = [...c.minutosPorDia]
+                    m[i] = Math.round(Number(e.target.value) * 60) || 0
+                    set('minutosPorDia', m)
+                  }}
+                />
+              </label>
+            ))}
+          </div>
+          <p className="text-xs text-tinta-suave mt-1">Total: {h(c.minutosPorDia.reduce((a, b) => a + b, 0))} h por semana</p>
+        </fieldset>
+        <h3 className="text-lg mt-2">Pomodoro</h3>
+        <div className="grid grid-cols-4 gap-2">
+          {(
+            [
+              ['foco', 'Foco'],
+              ['pausa', 'Pausa'],
+              ['pausaLonga', 'P. longa'],
+              ['ciclosAteLonga', 'Ciclos'],
+            ] as const
+          ).map(([k, r]) => (
+            <label key={k} className="flex flex-col gap-1 text-xs">{r}
+              <input className="campo !px-2" type="number" min={1} value={c.pomodoro[k]} onChange={(e) => set('pomodoro', { ...c.pomodoro, [k]: Number(e.target.value) || 1 })} />
+            </label>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-2 pt-2">
+          <button className="botao botao-primario" onClick={() => salvar(true)}><Wand2 size={18} /> Salvar e reorganizar</button>
+          <button className="botao botao-suave" onClick={() => salvar(false)}><Save size={18} /> Só salvar</button>
+        </div>
+        <p className="text-xs text-tinta-suave">"Reorganizar" mantém o que você já concluiu e os blocos que você moveu à mão.</p>
+      </div>
+
+      <div className="flex flex-col gap-4">
+        <div className="cartao p-4 flex flex-col gap-3">
+          <h2 className="text-xl">Backup</h2>
+          <p className="text-sm text-tinta-suave">
+            Seus dados ficam só neste aparelho. Exporte um backup toda semana e importe no celular ou no PC para continuar de onde parou.
+          </p>
+          <p className="text-sm">Último backup: <b>{salvo.ultimoBackup ? salvo.ultimoBackup.split('-').reverse().join('/') : 'nunca'}</b></p>
+          <div className="flex flex-wrap gap-2">
+            <button className="botao botao-menta" onClick={baixar}><Download size={18} /> Exportar backup</button>
+            <button className="botao botao-suave" onClick={() => arquivo.current?.click()}><Upload size={18} /> Importar backup</button>
+            <input ref={arquivo} type="file" accept="application/json,.json" hidden onChange={(e) => importar(e.target.files?.[0])} />
+          </div>
+        </div>
+        <div className="cartao p-4 flex flex-col gap-2">
+          <h2 className="text-xl">Instalar no celular</h2>
+          <p className="text-sm text-tinta-suave">
+            No Android (Chrome): menu ⋮ → "Instalar app". No iPhone (Safari): botão Compartilhar → "Adicionar à Tela de Início". Funciona offline 🐾
+          </p>
+        </div>
+        <div className="cartao p-4 flex flex-col gap-2">
+          <h2 className="text-xl">Zona de cuidado</h2>
+          <button
+            className="botao bg-pessego/60 hover:bg-pessego w-fit"
+            onClick={() => confirm('Apagar TODOS os dados (cronograma, progresso, questões e redações)? Exporte um backup antes!') && apagarTudo()}
+          >
+            <Trash2 size={18} /> Apagar todos os dados
+          </button>
+        </div>
+        {msg && <p className="cartao p-3 text-sm bg-menta-100" role="status">{msg}</p>}
+      </div>
+    </section>
+  )
+}

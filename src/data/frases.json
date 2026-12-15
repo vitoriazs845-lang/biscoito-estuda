@@ -1,0 +1,52 @@
+{
+  "abrir": [
+    "Oi! Bora estudar um pouquinho hoje? 🐾",
+    "Cada bloquinho conta. Eu tô aqui torcendo por você!",
+    "Respira fundo, pega a água e vamos juntas!",
+    "Hoje é um ótimo dia pra virar professora da SEDUC 💙"
+  ],
+  "blocoFeito": [
+    "Muito bem! Mais um bloquinho pra conta! 🍪",
+    "Au au! Isso aí! 🎉",
+    "Você está ficando craque nisso!",
+    "Um passo de cada vez, e você tá andando rápido!"
+  ],
+  "diaCompleto": [
+    "Dia completinho!! Você merece um descanso 💚",
+    "Missão do dia cumprida! Biscoito orgulhoso!",
+    "Tudo feito hoje! Amanhã tem mais, mas agora é hora de relaxar."
+  ],
+  "sequencia": [
+    "{n} dias seguidos estudando! Que constância linda!",
+    "Sequência de {n} dias! Ninguém segura você!"
+  ],
+  "atraso": [
+    "Tem uns bloquinhos atrasados, mas tudo bem! Quer que eu reorganize a partir de hoje?",
+    "A vida acontece! Um toque em \"Reorganizar\" e a gente ajeita tudo."
+  ],
+  "pausa": [
+    "Pausa! Estica as patinhas, bebe água 💧",
+    "Hora do descanso. Fecha os olhinhos um pouquinho…",
+    "Pausa merecida! Eu vou tirar um cochilo também. Zzz"
+  ],
+  "foco": [
+    "Modo foco ativado! Eu fico quietinho aqui 📚",
+    "Celular longe, cabeça nos estudos. Você consegue!"
+  ],
+  "retaFinal": [
+    "Faltam {n} dias! Agora é revisar e fazer simulados 💪",
+    "Reta final! Confia no que você já estudou."
+  ],
+  "vesperaProva": [
+    "Amanhã é o grande dia! Dorme cedo, separa documento e caneta preta. Você está pronta! 💙"
+  ],
+  "curiosidades": [
+    "Sabia? A mitocôndria tem DNA próprio, herdado da mãe!",
+    "Curiosidade: o Maranhão abriga parte da Amazônia, do Cerrado e da Caatinga. Ecótonos caem na prova!",
+    "Dica FCC: leia o enunciado até o fim. As pegadinhas moram nos detalhes!",
+    "O código genético é degenerado: vários códons codificam o mesmo aminoácido.",
+    "Na biomagnificação, quem está no topo da cadeia acumula mais. Igual eu com biscoitos 🍪",
+    "Os Lençóis Maranhenses têm lagoas de água doce entre as dunas, formadas pela chuva!",
+    "Redação: tese clara no 1º parágrafo e 2 argumentos bem desenvolvidos já fazem muita diferença."
+  ]
+}

@@ -1,0 +1,215 @@
+@import 'tailwindcss';
+
+/* Tokens da paleta "Azul e Menta" — ver PLANO.md, seção 4 */
+@theme {
+  --color-fundo: #f4fafb;
+  --color-superficie: #ffffff;
+  --color-ceu-100: #e3f2fb;
+  --color-ceu-300: #a9d6f5;
+  --color-ceu-500: #6bb3e6;
+  --color-ceu-700: #2f7fb8;
+  --color-menta-100: #e2f7ef;
+  --color-menta-300: #a8e6cf;
+  --color-menta-500: #6fcfa8;
+  --color-menta-700: #2e8f69;
+  --color-manteiga: #fff1b8;
+  --color-pessego: #ffd3c4;
+  --color-lilas: #dcd3f7;
+  --color-tinta: #3a4a5c;
+  --color-tinta-suave: #5f7083;
+  --color-borda: #d6e9f2;
+
+  --font-sans: 'Nunito', system-ui, sans-serif;
+  --font-titulo: 'Fredoka', 'Nunito', system-ui, sans-serif;
+
+  --radius-fofo: 20px;
+  --shadow-fofa: 0 6px 20px -8px rgb(107 179 230 / 0.35);
+}
+
+html,
+body {
+  background: var(--color-fundo);
+  color: var(--color-tinta);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+.titulo {
+  font-family: var(--font-titulo);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ceu-500);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.cartao {
+  background: var(--color-superficie);
+  border: 2px solid var(--color-borda);
+  border-radius: var(--radius-fofo);
+  box-shadow: var(--shadow-fofa);
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  font-weight: 700;
+  transition: transform 0.15s, background 0.15s;
+}
+.botao:active {
+  transform: scale(0.97);
+}
+.botao-primario {
+  background: var(--color-ceu-500);
+  color: #fff;
+}
+.botao-primario:hover {
+  background: var(--color-ceu-700);
+}
+.botao-menta {
+  background: var(--color-menta-300);
+  color: var(--color-tinta);
+}
+.botao-menta:hover {
+  background: var(--color-menta-500);
+}
+.botao-suave {
+  background: var(--color-ceu-100);
+  color: var(--color-tinta);
+}
+.botao-suave:hover {
+  background: var(--color-ceu-300);
+}
+
+.campo {
+  min-height: 44px;
+  width: 100%;
+  border: 2px solid var(--color-borda);
+  border-radius: 14px;
+  padding: 0.4rem 0.8rem;
+  background: #fff;
+}
+.campo:focus {
+  border-color: var(--color-ceu-500);
+  outline: none;
+}
+
+/* ---------- Biscoito ---------- */
+.biscoito-rabo {
+  transform-origin: 82px 98px;
+  animation: abanar 1.2s ease-in-out infinite;
+}
+.biscoito-comemorando {
+  animation: pulinho 0.6s ease-in-out 3;
+}
+.biscoito-zz {
+  animation: flutuar 2.4s ease-in-out infinite;
+}
+@keyframes abanar {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-14deg); }
+}
+@keyframes pulinho {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes flutuar {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(-4px); opacity: 0.6; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- FullCalendar em tons pastel ---------- */
+.fc {
+  --fc-border-color: var(--color-borda);
+  --fc-today-bg-color: var(--color-ceu-100);
+  --fc-page-bg-color: transparent;
+  --fc-neutral-bg-color: var(--color-fundo);
+  --fc-event-text-color: var(--color-tinta);
+  --fc-now-indicator-color: var(--color-ceu-500);
+  font-size: 0.85rem;
+}
+.fc .fc-scrollgrid {
+  border-radius: 16px;
+  overflow: hidden;
+}
+.fc .fc-col-header-cell-cushion {
+  font-family: var(--font-titulo);
+  font-weight: 500;
+  color: var(--color-tinta-suave);
+  text-transform: lowercase;
+  padding: 6px 0;
+}
+.fc .fc-daygrid-day-number {
+  color: var(--color-tinta);
+  font-weight: 700;
+}
+.fc .fc-event {
+  border-radius: 10px;
+  border-width: 1.5px;
+  cursor: pointer;
+}
+.fc .fc-daygrid-event {
+  white-space: normal;
+}
+.fc .evento-feito {
+  opacity: 0.55;
+}
+.fc .evento-feito .fc-event-title,
+.fc .evento-feito .evt-titulo {
+  text-decoration: line-through;
+}
+.fc .evento-pulado {
+  opacity: 0.4;
+}
+.fc .evento-revisao {
+  border-style: dashed !important;
+}
+.fc .evento-atrasado {
+  box-shadow: inset 4px 0 0 var(--color-pessego);
+}
+.fc .fc-daygrid-more-link {
+  color: var(--color-ceu-700);
+  font-weight: 700;
+}
+.fc .fc-timegrid-slot {
+  height: 2.2em;
+}
+
+/* Mês no celular: bolinhas coloridas no lugar dos títulos */
+.cal-estreito .fc-dayGridMonth-view .fc-daygrid-day-events {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 2px 4px 4px;
+  min-height: 0;
+}
+.cal-estreito .fc-dayGridMonth-view .fc-daygrid-event-harness {
+  margin: 0 !important;
+}
+.cal-estreito .fc-dayGridMonth-view .fc-daygrid-event {
+  background: none !important;
+  border: 0 !important;
+  margin: 0 !important;
+  padding: 0;
+}
+.cal-estreito .fc-dayGridMonth-view .fc-daygrid-day-frame {
+  min-height: 64px;
+}
+.cal-estreito .fc-daygrid-day-top {
+  font-size: 0.8rem;
+}

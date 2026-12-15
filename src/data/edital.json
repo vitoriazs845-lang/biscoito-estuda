@@ -1,0 +1,1203 @@
+{
+  "versao": "Concurso Unificado MA 2026 — Edital 01/2026 (SEAD-MA), banca FCC — Professor de Biologia (SEDUC)",
+  "fonte": "Conteúdo colado pela usuária em 15/12/2026, a partir da decomposição didática da Ibet P Concursos sobre o Anexo V do edital. Os subtópicos são desmembramentos para estudo, não exigências adicionais.",
+  "dataProva": "2027-04-04",
+  "grupos": {
+    "especificos": {
+      "nome": "Conhecimentos Específicos — Biologia",
+      "questoes": 30,
+      "peso": 2,
+      "pontos": 60
+    },
+    "gerais": {
+      "nome": "Conhecimentos Gerais",
+      "questoes": 20,
+      "peso": 1,
+      "pontos": 20,
+      "observacao": "A divisão das 20 questões por matéria não consta nas fontes; os valores por disciplina são uma ESTIMATIVA (8/4/4/4) escolhida pela usuária. Ajustar quando o edital oficial for conferido."
+    },
+    "discursiva": {
+      "nome": "Prova Discursiva — Redação",
+      "eliminatoria": true,
+      "notaMinima": 6.0,
+      "linhas": [
+        20,
+        30
+      ],
+      "tipo": "dissertativo-argumentativo"
+    }
+  },
+  "disciplinas": [
+    {
+      "id": "bio-citologia",
+      "nome": "Citologia e bioquímica celular",
+      "grupo": "especificos",
+      "cor": "mint",
+      "topicos": [
+        {
+          "id": "bio-citologia-01",
+          "titulo": "Componentes minerais: água e sais minerais"
+        },
+        {
+          "id": "bio-citologia-02",
+          "titulo": "Componentes orgânicos: carboidratos"
+        },
+        {
+          "id": "bio-citologia-03",
+          "titulo": "Lipídios"
+        },
+        {
+          "id": "bio-citologia-04",
+          "titulo": "Proteínas"
+        },
+        {
+          "id": "bio-citologia-05",
+          "titulo": "Vitaminas"
+        },
+        {
+          "id": "bio-citologia-06",
+          "titulo": "Enzimas"
+        },
+        {
+          "id": "bio-citologia-07",
+          "titulo": "Ácidos nucleicos"
+        },
+        {
+          "id": "bio-citologia-08",
+          "titulo": "Membrana celular"
+        },
+        {
+          "id": "bio-citologia-09",
+          "titulo": "Parede celular"
+        },
+        {
+          "id": "bio-citologia-10",
+          "titulo": "Citoplasma"
+        },
+        {
+          "id": "bio-citologia-11",
+          "titulo": "Núcleo celular"
+        },
+        {
+          "id": "bio-citologia-12",
+          "titulo": "Organelas celulares e suas funções"
+        },
+        {
+          "id": "bio-citologia-13",
+          "titulo": "Síntese de substâncias"
+        },
+        {
+          "id": "bio-citologia-14",
+          "titulo": "Transporte de substâncias"
+        },
+        {
+          "id": "bio-citologia-15",
+          "titulo": "Eliminação de substâncias"
+        },
+        {
+          "id": "bio-citologia-16",
+          "titulo": "Processos de obtenção de energia: respiração celular, fermentação e fotossíntese"
+        }
+      ]
+    },
+    {
+      "id": "bio-evolucao",
+      "nome": "Evolução e classificação dos seres vivos",
+      "grupo": "especificos",
+      "cor": "mint",
+      "topicos": [
+        {
+          "id": "bio-evolucao-01",
+          "titulo": "Evolução biológica"
+        },
+        {
+          "id": "bio-evolucao-02",
+          "titulo": "Teorias evolutivas"
+        },
+        {
+          "id": "bio-evolucao-03",
+          "titulo": "Lamarckismo"
+        },
+        {
+          "id": "bio-evolucao-04",
+          "titulo": "Darwinismo"
+        },
+        {
+          "id": "bio-evolucao-05",
+          "titulo": "Teoria sintética da evolução"
+        },
+        {
+          "id": "bio-evolucao-06",
+          "titulo": "Evidências da evolução"
+        },
+        {
+          "id": "bio-evolucao-07",
+          "titulo": "Origem dos seres vivos"
+        },
+        {
+          "id": "bio-evolucao-08",
+          "titulo": "Origem e evolução da espécie humana"
+        },
+        {
+          "id": "bio-evolucao-09",
+          "titulo": "Sistemas de classificação biológica"
+        },
+        {
+          "id": "bio-evolucao-10",
+          "titulo": "Regras de nomenclatura científica"
+        },
+        {
+          "id": "bio-evolucao-11",
+          "titulo": "Categorias taxonômicas"
+        },
+        {
+          "id": "bio-evolucao-12",
+          "titulo": "Classificação dos grandes grupos de organismos"
+        }
+      ]
+    },
+    {
+      "id": "bio-reproducao",
+      "nome": "Reprodução e embriologia",
+      "grupo": "especificos",
+      "cor": "mint",
+      "topicos": [
+        {
+          "id": "bio-reproducao-01",
+          "titulo": "Reprodução sexuada"
+        },
+        {
+          "id": "bio-reproducao-02",
+          "titulo": "Reprodução assexuada"
+        },
+        {
+          "id": "bio-reproducao-03",
+          "titulo": "Tipos especiais de reprodução"
+        },
+        {
+          "id": "bio-reproducao-04",
+          "titulo": "Gametas"
+        },
+        {
+          "id": "bio-reproducao-05",
+          "titulo": "Gametogênese"
+        },
+        {
+          "id": "bio-reproducao-06",
+          "titulo": "Espermatogênese"
+        },
+        {
+          "id": "bio-reproducao-07",
+          "titulo": "Ovogênese"
+        },
+        {
+          "id": "bio-reproducao-08",
+          "titulo": "Embriologia"
+        },
+        {
+          "id": "bio-reproducao-09",
+          "titulo": "Desenvolvimento embrionário"
+        },
+        {
+          "id": "bio-reproducao-10",
+          "titulo": "Segmentação e gastrulação"
+        },
+        {
+          "id": "bio-reproducao-11",
+          "titulo": "Neurulação e organogênese"
+        },
+        {
+          "id": "bio-reproducao-12",
+          "titulo": "Anexos embrionários"
+        }
+      ]
+    },
+    {
+      "id": "bio-genetica",
+      "nome": "Genética e biotecnologia",
+      "grupo": "especificos",
+      "cor": "mint",
+      "topicos": [
+        {
+          "id": "bio-genetica-01",
+          "titulo": "Conceitos fundamentais de genética"
+        },
+        {
+          "id": "bio-genetica-02",
+          "titulo": "Gene e código genético"
+        },
+        {
+          "id": "bio-genetica-03",
+          "titulo": "Fundamentos da hereditariedade"
+        },
+        {
+          "id": "bio-genetica-04",
+          "titulo": "Probabilidade genética e cálculos"
+        },
+        {
+          "id": "bio-genetica-05",
+          "titulo": "Primeira Lei de Mendel"
+        },
+        {
+          "id": "bio-genetica-06",
+          "titulo": "Segunda Lei de Mendel"
+        },
+        {
+          "id": "bio-genetica-07",
+          "titulo": "Monoibridismo"
+        },
+        {
+          "id": "bio-genetica-08",
+          "titulo": "Poliibridismo"
+        },
+        {
+          "id": "bio-genetica-09",
+          "titulo": "Sistema ABO"
+        },
+        {
+          "id": "bio-genetica-10",
+          "titulo": "Fator Rh"
+        },
+        {
+          "id": "bio-genetica-11",
+          "titulo": "Herança ligada ao sexo"
+        },
+        {
+          "id": "bio-genetica-12",
+          "titulo": "Herança influenciada pelo sexo"
+        },
+        {
+          "id": "bio-genetica-13",
+          "titulo": "Determinação de paternidade por análise de DNA"
+        },
+        {
+          "id": "bio-genetica-14",
+          "titulo": "Mutações cromossômicas"
+        },
+        {
+          "id": "bio-genetica-15",
+          "titulo": "Mutações gênicas"
+        },
+        {
+          "id": "bio-genetica-16",
+          "titulo": "Engenharia genética"
+        },
+        {
+          "id": "bio-genetica-17",
+          "titulo": "Biotecnologia"
+        },
+        {
+          "id": "bio-genetica-18",
+          "titulo": "Clonagem"
+        },
+        {
+          "id": "bio-genetica-19",
+          "titulo": "Organismos transgênicos"
+        }
+      ]
+    },
+    {
+      "id": "bio-microbiologia",
+      "nome": "Microbiologia e parasitologia",
+      "grupo": "especificos",
+      "cor": "mint",
+      "topicos": [
+        {
+          "id": "bio-microbiologia-01",
+          "titulo": "Doenças causadas por bactérias"
+        },
+        {
+          "id": "bio-microbiologia-02",
+          "titulo": "Doenças causadas por vírus"
+        },
+        {
+          "id": "bio-microbiologia-03",
+          "titulo": "Verminoses"
+        },
+        {
+          "id": "bio-microbiologia-04",
+          "titulo": "Principais agentes etiológicos"
+        },
+        {
+          "id": "bio-microbiologia-05",
+          "titulo": "Ciclos biológicos de invertebrados causadores de doenças"
+        },
+        {
+          "id": "bio-microbiologia-06",
+          "titulo": "Principais vetores e hospedeiros"
+        },
+        {
+          "id": "bio-microbiologia-07",
+          "titulo": "Medidas de prevenção e controle de doenças"
+        }
+      ]
+    },
+    {
+      "id": "bio-anatomia",
+      "nome": "Anatomia e fisiologia comparada",
+      "grupo": "especificos",
+      "cor": "mint",
+      "topicos": [
+        {
+          "id": "bio-anatomia-01",
+          "titulo": "Anatomia comparada dos seres vivos"
+        },
+        {
+          "id": "bio-anatomia-02",
+          "titulo": "Fisiologia comparada dos seres vivos"
+        },
+        {
+          "id": "bio-anatomia-03",
+          "titulo": "Anatomia e fisiologia humana"
+        },
+        {
+          "id": "bio-anatomia-04",
+          "titulo": "Reprodução humana"
+        },
+        {
+          "id": "bio-anatomia-05",
+          "titulo": "Sistema digestório"
+        },
+        {
+          "id": "bio-anatomia-06",
+          "titulo": "Sistema respiratório"
+        },
+        {
+          "id": "bio-anatomia-07",
+          "titulo": "Sistema cardiovascular"
+        },
+        {
+          "id": "bio-anatomia-08",
+          "titulo": "Sistema urinário"
+        },
+        {
+          "id": "bio-anatomia-09",
+          "titulo": "Sistema nervoso"
+        },
+        {
+          "id": "bio-anatomia-10",
+          "titulo": "Sistema endócrino"
+        },
+        {
+          "id": "bio-anatomia-11",
+          "titulo": "Sistema imunológico"
+        },
+        {
+          "id": "bio-anatomia-12",
+          "titulo": "Sistema reprodutor"
+        },
+        {
+          "id": "bio-anatomia-13",
+          "titulo": "Sistema locomotor"
+        },
+        {
+          "id": "bio-anatomia-14",
+          "titulo": "Ciclo menstrual"
+        },
+        {
+          "id": "bio-anatomia-15",
+          "titulo": "Controle hormonal"
+        }
+      ]
+    },
+    {
+      "id": "bio-ecologia",
+      "nome": "Ecologia e meio ambiente",
+      "grupo": "especificos",
+      "cor": "mint",
+      "topicos": [
+        {
+          "id": "bio-ecologia-01",
+          "titulo": "Conceitos básicos de ecologia"
+        },
+        {
+          "id": "bio-ecologia-02",
+          "titulo": "Níveis de organização ecológica"
+        },
+        {
+          "id": "bio-ecologia-03",
+          "titulo": "População, comunidade, ecossistema e biosfera"
+        },
+        {
+          "id": "bio-ecologia-04",
+          "titulo": "Ciclos biogeoquímicos"
+        },
+        {
+          "id": "bio-ecologia-05",
+          "titulo": "Ciclo da água"
+        },
+        {
+          "id": "bio-ecologia-06",
+          "titulo": "Ciclo do carbono"
+        },
+        {
+          "id": "bio-ecologia-07",
+          "titulo": "Ciclo do nitrogênio"
+        },
+        {
+          "id": "bio-ecologia-08",
+          "titulo": "Ciclo do oxigênio"
+        },
+        {
+          "id": "bio-ecologia-09",
+          "titulo": "Interações ecológicas"
+        },
+        {
+          "id": "bio-ecologia-10",
+          "titulo": "Relações intraespecíficas"
+        },
+        {
+          "id": "bio-ecologia-11",
+          "titulo": "Relações interespecíficas"
+        },
+        {
+          "id": "bio-ecologia-12",
+          "titulo": "Biomas brasileiros"
+        },
+        {
+          "id": "bio-ecologia-13",
+          "titulo": "Cadeias alimentares"
+        },
+        {
+          "id": "bio-ecologia-14",
+          "titulo": "Teias alimentares"
+        },
+        {
+          "id": "bio-ecologia-15",
+          "titulo": "Níveis tróficos"
+        },
+        {
+          "id": "bio-ecologia-16",
+          "titulo": "Bioacumulação"
+        },
+        {
+          "id": "bio-ecologia-17",
+          "titulo": "Biomagnificação"
+        },
+        {
+          "id": "bio-ecologia-18",
+          "titulo": "Relações ecológicas limitadoras do crescimento populacional"
+        },
+        {
+          "id": "bio-ecologia-19",
+          "titulo": "Biodiversidade"
+        },
+        {
+          "id": "bio-ecologia-20",
+          "titulo": "Espécies ameaçadas de extinção"
+        },
+        {
+          "id": "bio-ecologia-21",
+          "titulo": "Questões socioambientais"
+        }
+      ]
+    },
+    {
+      "id": "portugues",
+      "nome": "Língua Portuguesa",
+      "grupo": "gerais",
+      "cor": "sky",
+      "topicos": [
+        {
+          "id": "portugues-01",
+          "titulo": "Redação oficial"
+        },
+        {
+          "id": "portugues-02",
+          "titulo": "Ortografia"
+        },
+        {
+          "id": "portugues-03",
+          "titulo": "Acentuação"
+        },
+        {
+          "id": "portugues-04",
+          "titulo": "Emprego da crase"
+        },
+        {
+          "id": "portugues-05",
+          "titulo": "Compreensão e interpretação de textos"
+        },
+        {
+          "id": "portugues-06",
+          "titulo": "Gêneros textuais"
+        },
+        {
+          "id": "portugues-07",
+          "titulo": "Contexto histórico do texto"
+        },
+        {
+          "id": "portugues-08",
+          "titulo": "Denotação e conotação"
+        },
+        {
+          "id": "portugues-09",
+          "titulo": "Discurso direto"
+        },
+        {
+          "id": "portugues-10",
+          "titulo": "Discurso indireto"
+        },
+        {
+          "id": "portugues-11",
+          "titulo": "Discurso indireto livre"
+        },
+        {
+          "id": "portugues-12",
+          "titulo": "Intertextualidade"
+        },
+        {
+          "id": "portugues-13",
+          "titulo": "Figuras de linguagem"
+        },
+        {
+          "id": "portugues-14",
+          "titulo": "Morfossintaxe"
+        },
+        {
+          "id": "portugues-15",
+          "titulo": "Estrutura e formação de palavras"
+        },
+        {
+          "id": "portugues-16",
+          "titulo": "Sinonímia e antonímia"
+        },
+        {
+          "id": "portugues-17",
+          "titulo": "Pontuação"
+        },
+        {
+          "id": "portugues-18",
+          "titulo": "Pronomes"
+        },
+        {
+          "id": "portugues-19",
+          "titulo": "Concordância nominal"
+        },
+        {
+          "id": "portugues-20",
+          "titulo": "Concordância verbal"
+        },
+        {
+          "id": "portugues-21",
+          "titulo": "Flexão nominal"
+        },
+        {
+          "id": "portugues-22",
+          "titulo": "Flexão verbal"
+        },
+        {
+          "id": "portugues-23",
+          "titulo": "Vozes verbais"
+        },
+        {
+          "id": "portugues-24",
+          "titulo": "Correlação de tempos e modos verbais"
+        },
+        {
+          "id": "portugues-25",
+          "titulo": "Regência nominal"
+        },
+        {
+          "id": "portugues-26",
+          "titulo": "Regência verbal"
+        },
+        {
+          "id": "portugues-27",
+          "titulo": "Coordenação"
+        },
+        {
+          "id": "portugues-28",
+          "titulo": "Subordinação"
+        },
+        {
+          "id": "portugues-29",
+          "titulo": "Conectivos"
+        },
+        {
+          "id": "portugues-30",
+          "titulo": "Reconhecimento de frases corretas e incorretas"
+        },
+        {
+          "id": "portugues-31",
+          "titulo": "Organização e reorganização de orações e períodos"
+        },
+        {
+          "id": "portugues-32",
+          "titulo": "Equivalência e transformação de estruturas"
+        }
+      ],
+      "questoes": 8,
+      "peso": 1,
+      "questoesEstimadas": true
+    },
+    {
+      "id": "matematica",
+      "nome": "Matemática e raciocínio lógico",
+      "grupo": "gerais",
+      "cor": "lilac",
+      "topicos": [
+        {
+          "id": "matematica-01",
+          "titulo": "Estruturas lógicas de relações arbitrárias"
+        },
+        {
+          "id": "matematica-02",
+          "titulo": "Dedução de novas informações"
+        },
+        {
+          "id": "matematica-03",
+          "titulo": "Avaliação das condições de uma estrutura lógica"
+        },
+        {
+          "id": "matematica-04",
+          "titulo": "Raciocínio verbal"
+        },
+        {
+          "id": "matematica-05",
+          "titulo": "Raciocínio matemático"
+        },
+        {
+          "id": "matematica-06",
+          "titulo": "Raciocínio sequencial"
+        },
+        {
+          "id": "matematica-07",
+          "titulo": "Orientação espacial"
+        },
+        {
+          "id": "matematica-08",
+          "titulo": "Orientação temporal"
+        },
+        {
+          "id": "matematica-09",
+          "titulo": "Formação de conceitos"
+        },
+        {
+          "id": "matematica-10",
+          "titulo": "Discriminação de elementos"
+        },
+        {
+          "id": "matematica-11",
+          "titulo": "Lógica de hipóteses e conclusões"
+        },
+        {
+          "id": "matematica-12",
+          "titulo": "Números inteiros"
+        },
+        {
+          "id": "matematica-13",
+          "titulo": "Números racionais"
+        },
+        {
+          "id": "matematica-14",
+          "titulo": "Operações fundamentais"
+        },
+        {
+          "id": "matematica-15",
+          "titulo": "Potenciação"
+        },
+        {
+          "id": "matematica-16",
+          "titulo": "Expressões numéricas"
+        },
+        {
+          "id": "matematica-17",
+          "titulo": "Múltiplos e divisores"
+        },
+        {
+          "id": "matematica-18",
+          "titulo": "Problemas matemáticos"
+        },
+        {
+          "id": "matematica-19",
+          "titulo": "Frações"
+        },
+        {
+          "id": "matematica-20",
+          "titulo": "Operações com frações"
+        },
+        {
+          "id": "matematica-21",
+          "titulo": "Razões e proporções"
+        },
+        {
+          "id": "matematica-22",
+          "titulo": "Divisão proporcional"
+        },
+        {
+          "id": "matematica-23",
+          "titulo": "Regra de três"
+        },
+        {
+          "id": "matematica-24",
+          "titulo": "Porcentagem"
+        },
+        {
+          "id": "matematica-25",
+          "titulo": "Acréscimos e descontos"
+        },
+        {
+          "id": "matematica-26",
+          "titulo": "Média aritmética simples e ponderada"
+        },
+        {
+          "id": "matematica-27",
+          "titulo": "Moda e mediana"
+        },
+        {
+          "id": "matematica-28",
+          "titulo": "Desvio médio e amplitude"
+        },
+        {
+          "id": "matematica-29",
+          "titulo": "Variância e desvio padrão"
+        },
+        {
+          "id": "matematica-30",
+          "titulo": "Interpretação de gráficos e tabelas"
+        }
+      ],
+      "questoes": 4,
+      "peso": 1,
+      "questoesEstimadas": true
+    },
+    {
+      "id": "maranhao",
+      "nome": "Geografia e História do Maranhão",
+      "grupo": "gerais",
+      "cor": "butter",
+      "topicos": [
+        {
+          "id": "maranhao-01",
+          "titulo": "Formação territorial do Maranhão"
+        },
+        {
+          "id": "maranhao-02",
+          "titulo": "Ocupação do espaço maranhense"
+        },
+        {
+          "id": "maranhao-03",
+          "titulo": "Localização e limites"
+        },
+        {
+          "id": "maranhao-04",
+          "titulo": "Divisão político-administrativa"
+        },
+        {
+          "id": "maranhao-05",
+          "titulo": "Regionalização"
+        },
+        {
+          "id": "maranhao-06",
+          "titulo": "Relevo"
+        },
+        {
+          "id": "maranhao-07",
+          "titulo": "Clima"
+        },
+        {
+          "id": "maranhao-08",
+          "titulo": "Solos"
+        },
+        {
+          "id": "maranhao-09",
+          "titulo": "Vegetação e biomas"
+        },
+        {
+          "id": "maranhao-10",
+          "titulo": "Domínios de transição"
+        },
+        {
+          "id": "maranhao-11",
+          "titulo": "Hidrografia"
+        },
+        {
+          "id": "maranhao-12",
+          "titulo": "Bacias hidrográficas"
+        },
+        {
+          "id": "maranhao-13",
+          "titulo": "Litoral maranhense"
+        },
+        {
+          "id": "maranhao-14",
+          "titulo": "Ecossistemas costeiros"
+        },
+        {
+          "id": "maranhao-15",
+          "titulo": "Recursos naturais"
+        },
+        {
+          "id": "maranhao-16",
+          "titulo": "População e dinâmica demográfica"
+        },
+        {
+          "id": "maranhao-17",
+          "titulo": "Migrações"
+        },
+        {
+          "id": "maranhao-18",
+          "titulo": "Urbanização e rede urbana"
+        },
+        {
+          "id": "maranhao-19",
+          "titulo": "Agricultura e pecuária"
+        },
+        {
+          "id": "maranhao-20",
+          "titulo": "Extrativismo"
+        },
+        {
+          "id": "maranhao-21",
+          "titulo": "Indústria e mineração"
+        },
+        {
+          "id": "maranhao-22",
+          "titulo": "Comércio e serviços"
+        },
+        {
+          "id": "maranhao-23",
+          "titulo": "Turismo"
+        },
+        {
+          "id": "maranhao-24",
+          "titulo": "Infraestrutura, portos e ferrovias"
+        },
+        {
+          "id": "maranhao-25",
+          "titulo": "Questões ambientais"
+        },
+        {
+          "id": "maranhao-26",
+          "titulo": "Conservação da biodiversidade"
+        },
+        {
+          "id": "maranhao-27",
+          "titulo": "Desenvolvimento sustentável"
+        },
+        {
+          "id": "maranhao-28",
+          "titulo": "Povos indígenas"
+        },
+        {
+          "id": "maranhao-29",
+          "titulo": "Comunidades quilombolas"
+        },
+        {
+          "id": "maranhao-30",
+          "titulo": "Populações tradicionais"
+        },
+        {
+          "id": "maranhao-31",
+          "titulo": "Formação histórica do Maranhão"
+        },
+        {
+          "id": "maranhao-32",
+          "titulo": "Povos originários e colonização"
+        },
+        {
+          "id": "maranhao-33",
+          "titulo": "França Equinocial"
+        },
+        {
+          "id": "maranhao-34",
+          "titulo": "Ocupação portuguesa"
+        },
+        {
+          "id": "maranhao-35",
+          "titulo": "Fundação e formação de São Luís"
+        },
+        {
+          "id": "maranhao-36",
+          "titulo": "Economia e sociedade colonial"
+        },
+        {
+          "id": "maranhao-37",
+          "titulo": "Escravidão indígena e africana"
+        },
+        {
+          "id": "maranhao-38",
+          "titulo": "Produção algodoeira"
+        },
+        {
+          "id": "maranhao-39",
+          "titulo": "Independência e formação da província"
+        },
+        {
+          "id": "maranhao-40",
+          "titulo": "Balaiada"
+        },
+        {
+          "id": "maranhao-41",
+          "titulo": "Maranhão na Primeira República"
+        },
+        {
+          "id": "maranhao-42",
+          "titulo": "Transformações econômicas, políticas e sociais no século XX"
+        },
+        {
+          "id": "maranhao-43",
+          "titulo": "Industrialização e urbanização"
+        },
+        {
+          "id": "maranhao-44",
+          "titulo": "Grandes projetos, mineração e infraestrutura"
+        },
+        {
+          "id": "maranhao-45",
+          "titulo": "Maranhão contemporâneo e redemocratização"
+        },
+        {
+          "id": "maranhao-46",
+          "titulo": "Cultura e patrimônio histórico"
+        },
+        {
+          "id": "maranhao-47",
+          "titulo": "Bumba meu boi"
+        },
+        {
+          "id": "maranhao-48",
+          "titulo": "Tambor de Crioula"
+        },
+        {
+          "id": "maranhao-49",
+          "titulo": "Tambor de Mina"
+        },
+        {
+          "id": "maranhao-50",
+          "titulo": "Reggae e manifestações populares"
+        },
+        {
+          "id": "maranhao-51",
+          "titulo": "Literatura e personalidades maranhenses"
+        },
+        {
+          "id": "maranhao-52",
+          "titulo": "Patrimônio material e imaterial"
+        },
+        {
+          "id": "maranhao-53",
+          "titulo": "Atualidades políticas, sociais, econômicas, ambientais e culturais do Maranhão"
+        }
+      ],
+      "questoes": 4,
+      "peso": 1,
+      "questoesEstimadas": true
+    },
+    {
+      "id": "informatica",
+      "nome": "Noções de Informática",
+      "grupo": "gerais",
+      "cor": "peach",
+      "topicos": [
+        {
+          "id": "informatica-01",
+          "titulo": "Conceitos de hardware"
+        },
+        {
+          "id": "informatica-02",
+          "titulo": "Conceitos de software"
+        },
+        {
+          "id": "informatica-03",
+          "titulo": "Sistemas operacionais Windows"
+        },
+        {
+          "id": "informatica-04",
+          "titulo": "Dispositivos de entrada e saída"
+        },
+        {
+          "id": "informatica-05",
+          "titulo": "Dispositivos de armazenamento"
+        },
+        {
+          "id": "informatica-06",
+          "titulo": "Gerenciamento de arquivos e pastas"
+        },
+        {
+          "id": "informatica-07",
+          "titulo": "Softwares utilitários"
+        },
+        {
+          "id": "informatica-08",
+          "titulo": "Editores de texto"
+        },
+        {
+          "id": "informatica-09",
+          "titulo": "Planilhas eletrônicas"
+        },
+        {
+          "id": "informatica-10",
+          "titulo": "Ferramentas de apresentação"
+        },
+        {
+          "id": "informatica-11",
+          "titulo": "Microsoft Office"
+        },
+        {
+          "id": "informatica-12",
+          "titulo": "Google Workspace"
+        },
+        {
+          "id": "informatica-13",
+          "titulo": "Correio eletrônico: Gmail e Outlook"
+        },
+        {
+          "id": "informatica-14",
+          "titulo": "Microsoft Teams"
+        },
+        {
+          "id": "informatica-15",
+          "titulo": "Zoom"
+        },
+        {
+          "id": "informatica-16",
+          "titulo": "Google Meet"
+        },
+        {
+          "id": "informatica-17",
+          "titulo": "Redes de computadores"
+        },
+        {
+          "id": "informatica-18",
+          "titulo": "Internet e intranet"
+        },
+        {
+          "id": "informatica-19",
+          "titulo": "Navegadores: Edge, Firefox e Chrome"
+        },
+        {
+          "id": "informatica-20",
+          "titulo": "Pesquisa avançada na internet"
+        },
+        {
+          "id": "informatica-21",
+          "titulo": "Armazenamento em nuvem"
+        },
+        {
+          "id": "informatica-22",
+          "titulo": "Compartilhamento de arquivos"
+        },
+        {
+          "id": "informatica-23",
+          "titulo": "Segurança da informação"
+        },
+        {
+          "id": "informatica-24",
+          "titulo": "Vírus e malware"
+        },
+        {
+          "id": "informatica-25",
+          "titulo": "Phishing e engenharia social"
+        },
+        {
+          "id": "informatica-26",
+          "titulo": "Antivírus e firewall"
+        },
+        {
+          "id": "informatica-27",
+          "titulo": "Senhas seguras"
+        },
+        {
+          "id": "informatica-28",
+          "titulo": "Autenticação multifator"
+        },
+        {
+          "id": "informatica-29",
+          "titulo": "Backup"
+        },
+        {
+          "id": "informatica-30",
+          "titulo": "Inteligência artificial generativa"
+        },
+        {
+          "id": "informatica-31",
+          "titulo": "Copilot e Gemini"
+        },
+        {
+          "id": "informatica-32",
+          "titulo": "Uso responsável da IA"
+        },
+        {
+          "id": "informatica-33",
+          "titulo": "Proteção de informações"
+        },
+        {
+          "id": "informatica-34",
+          "titulo": "LGPD"
+        },
+        {
+          "id": "informatica-35",
+          "titulo": "Governo digital"
+        },
+        {
+          "id": "informatica-36",
+          "titulo": "Processos e documentos eletrônicos"
+        },
+        {
+          "id": "informatica-37",
+          "titulo": "Assinaturas eletrônicas"
+        },
+        {
+          "id": "informatica-38",
+          "titulo": "Interoperabilidade entre sistemas"
+        }
+      ],
+      "questoes": 4,
+      "peso": 1,
+      "questoesEstimadas": true
+    },
+    {
+      "id": "redacao",
+      "nome": "Redação (prova discursiva)",
+      "grupo": "discursiva",
+      "cor": "sky",
+      "topicos": [
+        {
+          "id": "redacao-01",
+          "titulo": "Texto dissertativo-argumentativo"
+        },
+        {
+          "id": "redacao-02",
+          "titulo": "Produção de 20 a 30 linhas"
+        },
+        {
+          "id": "redacao-03",
+          "titulo": "Compreensão e delimitação do tema"
+        },
+        {
+          "id": "redacao-04",
+          "titulo": "Interpretação crítica dos textos de apoio"
+        },
+        {
+          "id": "redacao-05",
+          "titulo": "Construção de argumentos"
+        },
+        {
+          "id": "redacao-06",
+          "titulo": "Progressão textual"
+        },
+        {
+          "id": "redacao-07",
+          "titulo": "Coesão e coerência"
+        },
+        {
+          "id": "redacao-08",
+          "titulo": "Domínio da norma-padrão"
+        },
+        {
+          "id": "redacao-09",
+          "titulo": "Estrutura de introdução, desenvolvimento e conclusão"
+        }
+      ]
+    }
+  ],
+  "objetiva": {
+    "questoes": 50,
+    "alternativas": 5,
+    "notaMinima": 6.0,
+    "escala": "0 a 10 (média ponderada)",
+    "pontosTotais": 80
+  }
+}
