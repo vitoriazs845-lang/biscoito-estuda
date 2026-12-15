@@ -56,7 +56,8 @@ Fontes consultadas: Focus Concursos, Gran Cursos, Estratégia Concursos, O Impar
 O pedido citou o Snoopy como referência de estilo. **O Snoopy é um personagem protegido por direitos autorais (Peanuts), então não pode ser usado**, nem uma cópia disfarçada dele. O app usa um **mascote original**:
 
 - **Nome:** Biscoito 🍪
-- **Visual:** filhote de beagle arredondado e "chibi", pelagem creme com **orelhas caramelo**, focinho rosado e uma **mochilinha azul-menta**, com traço grosso e macio no estilo kawaii.
+- **Visual:** filhote de beagle arredondado e "chibi", pelagem creme com **orelhas caramelo** (com parte interna mais clara), mancha caramelo acima do olho direito, topetinho, **coleira menta com plaquinha de coração**, barriguinha clara, patinhas com dedinhos e uma **mochilinha menta**.
+- **Traço (pedido da usuária: "delineadinho e bonitinho"):** contorno uniforme na cor da tinta `#3A4A5C`, **2,6** nas formas e **1,4** nos detalhes internos; pontas e junções arredondadas. Olhos com dois brilhos, bochechas rosadas com 3 risquinhos e boquinha em "w". Qualquer desenho novo do app deve seguir esse mesmo traço.
 - **Evitar:** orelhas pretas, corpo branco liso com casinha vermelha, amigo passarinho amarelo, ou qualquer elemento que lembre os Peanuts.
 - **Formato:** SVG inline (um componente React com variações de expressão), sem imagens externas.
 
@@ -214,6 +215,16 @@ Componente `<Biscoito humor="..." />` com os estados: `feliz`, `estudando`, `dor
 - Balão de fala com frases rotativas em `src/data/frases.json` (incentivo, curiosidades de Biologia, lembretes de revisão).
 - Gatilhos: abrir o app, concluir um bloco, concluir o dia, sequência de 3/7/30 dias, faltar 30/7/1 dia(s) para a prova.
 
+### 7.6b Desempenho (aba "Desempenho"; "Gráficos" no menu do celular)
+- **Resumo:** horas estudadas no total, tópicos estudados (x/255), % de acerto geral, média das redações e dias seguidos.
+- **4 gráficos** em SVG puro (`components/Grafico.tsx`), no mesmo traço delineado do Biscoito: barras e marcadores com contorno na cor da tinta, grade clarinha, **uma série por gráfico** e a referência sempre **tracejada e cinza** (nunca uma segunda cor):
+  1. **Horas por semana** (barras céu): blocos concluídos, com a meta da rotina tracejada sobre cada barra.
+  2. **Tópicos estudados** (linha céu-500): total acumulado, comparado à linha do plano. Na semana atual, o plano conta só até ontem.
+  3. **Acerto nas questões** (linha menta-500): % por semana, com a meta de 70%. Semanas sem questões ficam vazias.
+  4. **Notas das redações** (linha lilás): nota do corretor (ou a sua), com o mínimo de 6,0.
+- Cada gráfico tem uma frase de resumo, uma dica ao passar o mouse ou tocar (também pelo teclado), um "Ver dados em tabela" e um estado vazio com o Biscoito.
+- Cálculos em `lib/desempenho.ts` (funções puras, testadas em `desempenho.test.ts`). As semanas começam na segunda-feira.
+
 ### 7.7 Dados e backup
 - Tudo fica no IndexedDB, nada sai do aparelho.
 - Configurações → **Exportar backup** (`.json`) e **Importar backup** (para levar do PC ao celular).
@@ -226,6 +237,7 @@ estudos-seduc-ma/
 ├─ PLANO.md                ← este arquivo
 ├─ index.html
 ├─ README.md               (como rodar e publicar)
+├─ .github/workflows/deploy.yml (testes + build + GitHub Pages a cada push na main)
 ├─ vite.config.ts          (React, Tailwind, PWA; base './')
 ├─ public/icons/           (biscoito.svg + PNGs 192/512/maskable do PWA)
 └─ src/
@@ -243,9 +255,11 @@ estudos-seduc-ma/
    ├─ lib/configPadrao.ts  (3,5 h/dia, 08:00, redação no sábado, reta final 14 dias)
    ├─ lib/cores.ts         (cor de cada disciplina/tipo de bloco)
    ├─ lib/useDados.ts      (hooks do banco, sequência de dias, atrasados)
+   ├─ lib/desempenho.ts    (dados dos gráficos; + desempenho.test.ts)
+   ├─ components/Grafico.tsx (gráfico SVG de barras/linha no estilo delineado)
    ├─ components/Biscoito/Biscoito.tsx (SVG com 6 humores)
    ├─ components/Cabecalho.tsx, Navegacao.tsx, Calendario/ModalBloco.tsx
-   ├─ pages/               (Calendario, Edital, Pomodoro, Questoes, Redacao, Ajustes)
+   ├─ pages/               (Calendario, Edital, Pomodoro, Questoes, Redacao, Desempenho, Ajustes)
    └─ styles/theme.css     (tokens @theme, componentes .cartao/.botao/.campo, overrides do FullCalendar)
 ```
 
@@ -261,7 +275,8 @@ estudos-seduc-ma/
 8. ✅ **Redação:** registro com os 9 critérios, média e alerta abaixo de 6,0.
 9. ✅ **Biscoito:** SVG original, 6 humores, falas e gatilhos.
 10. ✅ **Ajustes:** rotina por dia da semana, data da prova, Pomodoro, exportar/importar backup, apagar dados.
-11. ⏳ **Deploy:** ainda não publicado (ver README). **Não** publicar como artefato do Claude: a moldura dele bloqueia service worker e downloads, e o IndexedDB pode falhar.
+11. ✅ **Deploy:** GitHub Pages em https://vitoriazs845-lang.github.io/biscoito-estuda/, publicado pelo GitHub Actions a cada push na `main` (repositório `vitoriazs845-lang/biscoito-estuda`). **Não** publicar como artefato do Claude: a moldura dele bloqueia service worker e downloads, e o IndexedDB pode falhar.
+13. ✅ **v1.1:** aba Desempenho com 4 gráficos e o Biscoito redesenhado com traço delineado.
 12. ⏳ **Edital:** conferir no edital oficial a divisão das 20 questões de Gerais.
 
 ### Detalhes de implementação do agendador (complementam a seção 7.2)
@@ -285,6 +300,8 @@ estudos-seduc-ma/
 ## 11. Guia rápido para futuras sessões
 - **Mudar questões/pesos:** campos `questoes` e `peso` de cada disciplina em `edital.json`; o orçamento de tempo (7.2, item 2) é recalculado a partir deles.
 - **Mudar o conteúdo do edital:** editar só `src/data/edital.json`; o agendador lê dele. Mantenha os `id` dos tópicos já existentes, porque o progresso salvo aponta para eles. Ao adicionar um tópico, use um id novo (ex.: `bio-genetica-20`) em vez de renumerar.
+- **Repositório oficial:** `vitoriazs845-lang/biscoito-estuda`. A pasta `estudos-seduc-ma` da primeira sessão é uma cópia antiga; trabalhe no repositório.
+- **Publicar:** basta fazer push na `main`. O workflow roda os testes, gera o build e publica no Pages em ~2 min.
 - **Rodar:** `npm install`, depois `npm run dev` (desenvolvimento), `npm test` (agendador) e `npm run build` (gera `dist/`).
 - **Mudar cores:** bloco `@theme` em `src/styles/theme.css` (classes `bg-ceu-100`, `text-menta-700` etc.) e `src/lib/cores.ts` (cores das disciplinas no calendário).
 - **Dependências:** mantenha `@fullcalendar/react` na v6 junto com `@fullcalendar/core` 6.x.
@@ -310,5 +327,8 @@ estudos-seduc-ma/
 | 15/12/2026 | Folga de 8% no orçamento do agendador | 4 tópicos sobravam sem ela |
 | 15/12/2026 | Mês no celular com bolinhas coloridas; toque no dia abre a vista Dia | títulos ficavam ilegíveis em telas estreitas |
 | 15/12/2026 | App não publicado como artefato do Claude | a moldura bloqueia service worker e downloads, e o IndexedDB pode falhar |
+| 15/12/2026 | Publicado no GitHub Pages via Actions | escolha da usuária |
+| 15/12/2026 | Biscoito redesenhado com traço delineado (2,6 / 1,4), coleira com coração, risquinhos nas bochechas; ícones regerados | pedido da usuária: "desenho todo delineadinho e bonitinho" |
+| 15/12/2026 | Aba Desempenho com 4 gráficos SVG próprios (sem biblioteca), uma série por gráfico e referência tracejada cinza | evolução semanal pedida pela usuária; mesmo traço do mascote |
+| 15/12/2026 | Menu do celular com rótulos curtos (Agenda, Timer, Gráficos) | 7 abas precisam caber em 390 px |
 | — | **Pendente:** confirmar no edital oficial a divisão das 20 questões de Gerais | não consta nas fontes |
-| — | **Pendente:** publicar (GitHub Pages, Netlify ou Vercel) | aguardando a escolha da usuária |

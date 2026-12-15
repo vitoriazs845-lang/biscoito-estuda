@@ -3,7 +3,7 @@ import frases from '../data/frases.json'
 import type { Humor } from '../components/Biscoito/Biscoito'
 
 export type Tipofala = keyof typeof frases
-export type Pagina = 'calendario' | 'edital' | 'pomodoro' | 'questoes' | 'redacao' | 'config'
+export type Pagina = 'calendario' | 'edital' | 'pomodoro' | 'questoes' | 'redacao' | 'desempenho' | 'config'
 
 const sortear = (l: string[]) => l[Math.floor(Math.random() * l.length)]
 
@@ -21,7 +21,7 @@ interface Estado {
 
 const paginaInicial = (): Pagina => {
   const h = location.hash.replace('#/', '') as Pagina
-  return ['calendario', 'edital', 'pomodoro', 'questoes', 'redacao', 'config'].includes(h) ? h : 'calendario'
+  return ['calendario', 'edital', 'pomodoro', 'questoes', 'redacao', 'desempenho', 'config'].includes(h) ? h : 'calendario'
 }
 
 export const useUI = create<Estado>((set) => ({

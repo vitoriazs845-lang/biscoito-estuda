@@ -12,6 +12,7 @@ import { Pomodoro } from './pages/Pomodoro'
 import { Questoes } from './pages/Questoes'
 import { Redacao } from './pages/Redacao'
 import { Ajustes } from './pages/Ajustes'
+import { Desempenho } from './pages/Desempenho'
 
 const PAGINAS = {
   calendario: Calendario,
@@ -19,6 +20,7 @@ const PAGINAS = {
   pomodoro: Pomodoro,
   questoes: Questoes,
   redacao: Redacao,
+  desempenho: Desempenho,
   config: Ajustes,
 }
 

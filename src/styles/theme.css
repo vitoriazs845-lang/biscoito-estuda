@@ -105,7 +105,7 @@ h3,
 
 /* ---------- Biscoito ---------- */
 .biscoito-rabo {
-  transform-origin: 82px 98px;
+  transform-origin: 82px 104px;
   animation: abanar 1.2s ease-in-out infinite;
 }
 .biscoito-comemorando {
