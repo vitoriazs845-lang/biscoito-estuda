@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { registrarPomodoro } from '../db/acoes'
+import { POMODORO_PADRAO } from '../lib/configPadrao'
 import { useUI } from './ui'
 
 export type Fase = 'foco' | 'pausa' | 'pausaLonga'
@@ -86,9 +87,9 @@ export const usePomodoro = create<EstadoPomodoro>((set, get) => {
   return {
     fase: 'foco',
     rodando: false,
-    restanteSeg: 25 * 60,
+    restanteSeg: POMODORO_PADRAO.foco * 60,
     ciclos: 0,
-    duracoes: { foco: 25, pausa: 5, pausaLonga: 15, ciclosAteLonga: 4 },
+    duracoes: { ...POMODORO_PADRAO },
     configurar: (duracoes) => {
       const s = get()
       set({ duracoes, restanteSeg: s.rodando ? s.restanteSeg : segundos(s.fase, duracoes) })

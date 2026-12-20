@@ -6,7 +6,7 @@ import { POSICAO, topicosDaEtapa } from '../data/trilha'
 import { edital } from '../lib/edital'
 import type { Bloco, Config, ProgressoTopico, Redacao, RegistroQuestoes, StatusBloco } from '../types'
 
-export const VERSAO_AGENDADOR = 2
+export const VERSAO_AGENDADOR = 3
 
 export async function obterConfig(): Promise<Config> {
   const salvo = await db.config.get('main')

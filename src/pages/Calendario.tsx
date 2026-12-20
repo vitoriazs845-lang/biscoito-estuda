@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { addMonths, endOfMonth, endOfWeek, format, isSameMonth, parseISO, startOfMonth, startOfWeek } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { ChevronLeft, ChevronRight, GraduationCap, RefreshCw } from 'lucide-react'
+import { ChevronLeft, ChevronRight, GraduationCap, Moon, RefreshCw, Smartphone, Utensils } from 'lucide-react'
 import { Atividade } from '../components/Atividade'
 import { Biscoito } from '../components/Biscoito/Biscoito'
 import { replanejar } from '../db/acoes'
@@ -10,7 +10,7 @@ import { diaSemana, diasEntre, duracao as horas, hojeISO, iso, somaDias } from '
 import { etapaAtual } from '../lib/trilha'
 import { useBlocos, useConfig, useProgresso } from '../lib/useDados'
 import { useUI } from '../store/ui'
-import type { Bloco } from '../types'
+import type { Bloco, JanelaDia, TipoJanela } from '../types'
 
 const maiuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -21,6 +21,21 @@ function estadoDia(l: Bloco[] | undefined, dia: string, hoje: string): EstadoDia
   const pend = l.filter((b) => b.status === 'pendente')
   if (pend.length) return dia < hoje ? 'atrasado' : 'pendente'
   return l.some((b) => b.status === 'feito') ? 'concluido' : 'nao-realizado'
+}
+
+const ICONE_JANELA: Record<TipoJanela, typeof Moon> = { redes: Smartphone, 'sem-tela': Moon, refeicao: Utensils }
+const COR_JANELA: Record<TipoJanela, string> = { redes: 'text-ardosia-700', 'sem-tela': 'text-lavanda-700', refeicao: 'text-salvia-700' }
+
+/** Faixa da rotina diária (redes, sem tela, almoço) entre as atividades do dia. */
+function Janela({ j }: { j: JanelaDia }) {
+  const Icone = ICONE_JANELA[j.tipo]
+  return (
+    <li className="flex items-center gap-3 py-2.5 text-sm text-cinza" aria-label={`${j.rotulo}, das ${j.inicio} às ${j.fim}`}>
+      <Icone size={16} className={COR_JANELA[j.tipo]} aria-hidden />
+      <span className="tabular-nums w-[88px] shrink-0 text-xs">{j.inicio}–{j.fim}</span>
+      <span className="flex-1">{j.rotulo}</span>
+    </li>
+  )
 }
 
 const PONTO: Record<EstadoDia, string> = {
@@ -56,6 +71,12 @@ export function Calendario() {
   const minHoje = deHoje.reduce((s, b) => s + b.duracaoMin, 0)
   const feitosHoje = deHoje.filter((b) => b.status === 'feito').length
   const doDia = porDia.get(sel) ?? []
+  const janelasDoDia = sel >= hoje ? (config.janelas ?? []) : []
+  // atividades e janelas da rotina, em ordem de horário (nas empatadas, a janela vem primeiro)
+  const linhaDoDia = [
+    ...janelasDoDia.map((j) => ({ hora: j.inicio, ordem: 0, janela: j, bloco: undefined as Bloco | undefined })),
+    ...doDia.map((b) => ({ hora: b.hora, ordem: 1, janela: undefined as JanelaDia | undefined, bloco: b })),
+  ].sort((a, b) => a.hora.localeCompare(b.hora) || a.ordem - b.ordem)
   const minSel = doDia.filter((b) => !b.reprogramado).reduce((s, b) => s + b.duracaoMin, 0)
   const pendentesAtrasados = blocos.filter((b) => b.status === 'pendente' && b.data < hoje).length
 
@@ -196,13 +217,18 @@ export function Calendario() {
         {doDia.some((b) => b.consolidacao) && <p className="text-sm text-ardosia-700 mt-1">Dia de consolidação: sem conteúdo novo. Revise e pratique o que estudou na semana.</p>}
         {doDia.length ? (
           <ul className="divide-y divide-linha mt-2">
-            {doDia.map((b) => <Atividade key={b.id} bloco={b} />)}
+            {linhaDoDia.map((x) => (x.bloco ? <Atividade key={x.bloco.id} bloco={x.bloco} /> : <Janela key={x.janela!.id} j={x.janela!} />))}
           </ul>
         ) : (
           <div className="flex items-center gap-3 py-6 text-sm text-cinza">
             <Biscoito humor={sel === config.dataProva ? 'comemorando' : 'dormindo'} tamanho={56} />
             {sel === config.dataProva ? 'Dia da prova! Documento, caneta preta e confiança 💜' : sel < hoje ? 'Nada registrado neste dia.' : 'Dia livre, sem programação.'}
           </div>
+        )}
+        {!doDia.length && janelasDoDia.length > 0 && (
+          <ul className="divide-y divide-linha border-t border-linha">
+            {janelasDoDia.map((j) => <Janela key={j.id} j={j} />)}
+          </ul>
         )}
         <div className="mt-4 pt-4 border-t border-linha flex flex-wrap items-center gap-2 justify-between">
           <p className="text-xs text-cinza max-w-md">

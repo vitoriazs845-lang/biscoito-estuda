@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, Upload, Save, Wand2, Trash2 } from 'lucide-react'
+import { Download, Upload, Save, Wand2, Trash2, Plus } from 'lucide-react'
 import { apagarTudo, exportarBackup, importarBackup, replanejar, salvarConfig } from '../db/acoes'
 import { useConfig } from '../lib/useDados'
 import { useUI } from '../store/ui'
-import type { Config } from '../types'
+import { janelasPadrao } from '../lib/configPadrao'
+import type { Config, JanelaDia, TipoJanela } from '../types'
 
+const TIPOS_JANELA: Record<TipoJanela, string> = { redes: 'Redes sociais', 'sem-tela': 'Sem tela', refeicao: 'Refeição / descanso' }
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 
 export function Ajustes() {
@@ -48,6 +50,10 @@ export function Ajustes() {
       setMsg((e as Error).message)
     }
   }
+
+  const janelas = c.janelas ?? []
+  const setJanela = (id: string, parte: Partial<JanelaDia>) => set('janelas', janelas.map((j) => (j.id === id ? { ...j, ...parte } : j)))
+  const novaJanela = () => set('janelas', [...janelas, { id: crypto.randomUUID(), tipo: 'redes', rotulo: 'Nova janela', inicio: '18:00', fim: '18:15' }])
 
   const h = (min: number) => (min / 60).toString().replace('.', ',')
 
@@ -126,6 +132,27 @@ export function Ajustes() {
               <input className="campo !px-2" type="number" min={1} value={c.pomodoro[k]} onChange={(e) => set('pomodoro', { ...c.pomodoro, [k]: Number(e.target.value) || 1 })} />
             </label>
           ))}
+        </div>
+        <h3 className="text-base font-semibold mt-2">Rotina de telas e refeições</h3>
+        <p className="text-xs text-cinza -mt-2">Faixas fixas de todos os dias. Aparecem no calendário e o cronograma não marca estudo nelas.</p>
+        <ul className="flex flex-col gap-2">
+          {janelas.map((j) => (
+            <li key={j.id} className="flex flex-wrap items-center gap-2 pb-2 border-b border-linha last:border-0">
+              <input className="campo !px-2 !w-auto flex-1 min-w-[200px]" aria-label="Nome da janela" value={j.rotulo} onChange={(e) => setJanela(j.id, { rotulo: e.target.value })} />
+              <select className="campo !px-2 !w-[140px]" aria-label="Tipo" value={j.tipo} onChange={(e) => setJanela(j.id, { tipo: e.target.value as TipoJanela })}>
+                {Object.entries(TIPOS_JANELA).map(([k, r]) => <option key={k} value={k}>{r}</option>)}
+              </select>
+              <input className="campo !px-2 !w-[132px]" type="time" aria-label="Início" value={j.inicio} onChange={(e) => setJanela(j.id, { inicio: e.target.value })} />
+              <input className="campo !px-2 !w-[132px]" type="time" aria-label="Fim" value={j.fim} onChange={(e) => setJanela(j.id, { fim: e.target.value })} />
+              <button className="p-2 rounded-full hover:bg-alerta-50 text-cinza" aria-label={`Remover ${j.rotulo}`} onClick={() => set('janelas', janelas.filter((x) => x.id !== j.id))}>
+                <Trash2 size={16} />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-wrap gap-2">
+          <button className="botao botao-suave" onClick={novaJanela}><Plus size={16} /> Adicionar janela</button>
+          <button className="botao-texto" onClick={() => set('janelas', janelasPadrao())}>Restaurar padrão</button>
         </div>
         <div className="flex flex-wrap gap-2 pt-2">
           <button className="botao botao-primario" onClick={() => salvar(true)}><Wand2 size={18} /> Salvar e reorganizar</button>

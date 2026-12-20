@@ -17,9 +17,9 @@ describe('desempenho', () => {
   it('soma horas feitas por semana e calcula a meta só a partir do início', () => {
     const h = horasPorSemana([bloco('2026-12-15', 90), bloco('2026-12-20', 30), bloco('2026-12-22', 60, { status: 'pendente' })], config, '2026-12-23')
     expect(h[0].valor).toBe(2)
-    expect(h[0].meta).toBeCloseTo((6 * 210) / 60) // ter→dom
+    expect(h[0].meta).toBeCloseTo((6 * 300) / 60) // ter→dom
     expect(h[1].valor).toBe(0)
-    expect(h[1].meta).toBeCloseTo((7 * 210) / 60)
+    expect(h[1].meta).toBeCloseTo((7 * 300) / 60)
   })
 
   it('calcula % de acerto por semana e deixa vazio sem questões', () => {

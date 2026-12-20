@@ -475,6 +475,8 @@ export function gerarCronograma(ent: EntradaAgendador): SaidaAgendador {
       .filter((b) => b.data === dia)
       .map((b) => [paraMin(b.hora), paraMin(b.hora) + b.duracaoMin] as const)
       .sort((a, b) => a[0] - b[0])
+    // janelas da rotina (redes, sem tela, almoço) valem como horário ocupado em todos os dias
+    const janelas = (config.janelas ?? []).map((j) => [paraMin(j.inicio), paraMin(j.fim)] as const)
     let cursor = paraMin(config.horaInicio)
     let ordem = blocosFixos.filter((b) => b.data === dia).length
     for (const nb of lista) {
@@ -484,6 +486,12 @@ export function gerarCronograma(ent: EntradaAgendador): SaidaAgendador {
         for (const [ini, fim] of fixosDia) {
           if (cursor < fim && cursor + nb.min > ini) {
             cursor = fim + config.pausaEntreBlocosMin
+            mexeu = true
+          }
+        }
+        for (const [ini, fim] of janelas) {
+          if (cursor < fim && cursor + nb.min > ini) {
+            cursor = fim
             mexeu = true
           }
         }

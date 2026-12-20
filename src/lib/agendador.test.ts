@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { gerarCronograma } from './agendador'
 import { configPadrao } from './configPadrao'
-import { diaSemana } from './datas'
+import { diaSemana, paraMin, somaDias } from './datas'
 import { disciplinasEstudo, edital } from './edital'
 import { AREAS, ETAPAS, POSICAO, topicosDaEtapa } from '../data/trilha'
 import type { Bloco, ProgressoTopico, RegistroQuestoes } from '../types'
@@ -66,7 +66,7 @@ describe('gerarCronograma (trilha pedagógica)', () => {
   it('não passa da capacidade diária', () => {
     const porDia = new Map<string, number>()
     for (const b of blocos) porDia.set(b.data, (porDia.get(b.data) ?? 0) + b.duracaoMin)
-    for (const [, min] of porDia) expect(min).toBeLessThanOrEqual(210)
+    for (const [, min] of porDia) expect(min).toBeLessThanOrEqual(300)
   })
 
   it('dá ~75% do tempo de conteúdo à Biologia', () => {
@@ -109,12 +109,14 @@ describe('gerarCronograma (trilha pedagógica)', () => {
     // nos dias comuns, revisões ocupam no máximo ~35% do dia
     const porDia = new Map<string, number>()
     for (const b of revisoes.filter((x) => x.data < FIM_ESTUDO && diaSemana(x.data) !== 0)) porDia.set(b.data, (porDia.get(b.data) ?? 0) + b.duracaoMin)
-    for (const [, m] of porDia) expect(m).toBeLessThanOrEqual(Math.ceil(210 * 0.35) + 5)
+    for (const [, m] of porDia) expect(m).toBeLessThanOrEqual(Math.ceil(300 * 0.35) + 5)
   })
 
   it('dia de consolidação (domingo): sem conteúdo novo, com questões e revisão da semana', () => {
-    const domingos = [...new Set(blocos.filter((b) => b.data < FIM_ESTUDO && diaSemana(b.data) === 0).map((b) => b.data))]
-    expect(domingos.length).toBeGreaterThanOrEqual(13)
+    // com 5 h/dia o conteúdo acaba antes da reta final; depois disso não há "semana" para consolidar
+    const ultimoEstudo = estudos.at(-1)!.data
+    const domingos = [...new Set(blocos.filter((b) => b.data <= somaDias(ultimoEstudo, 7) && diaSemana(b.data) === 0).map((b) => b.data))]
+    expect(domingos.length).toBeGreaterThanOrEqual(12)
     for (const d of domingos) {
       const l = blocos.filter((b) => b.data === d)
       expect(l.some((b) => b.tipo === 'estudo')).toBe(false)
@@ -152,7 +154,7 @@ describe('gerarCronograma (trilha pedagógica)', () => {
     ])
     const r = gerarCronograma({ ...base(), progresso, blocosFixos: [fixo] })
     const dia = r.blocos.filter((b) => b.data === '2026-12-16')
-    expect(dia.reduce((s, b) => s + b.duracaoMin, 0)).toBeLessThanOrEqual(90)
+    expect(dia.reduce((s, b) => s + b.duracaoMin, 0)).toBeLessThanOrEqual(300 - 120)
     expect(dia.every((b) => b.hora >= '10:10')).toBe(true)
     expect(r.blocos.some((b) => b.tipo === 'estudo' && b.topicoIds.includes('portugues-05'))).toBe(false)
     expect(r.blocos.some((b) => b.tipo === 'revisao' && b.topicoIds.includes('portugues-05'))).toBe(true)
@@ -207,5 +209,34 @@ describe('gerarCronograma (trilha pedagógica)', () => {
     const r = gerarCronograma({ ...base(), progresso })
     const primeiraGeral = ordenar(r.blocos.filter((b) => b.tipo === 'revisao-geral' && !b.consolidacao && b.titulo?.includes('Biologia')))[0]
     expect(primeiraGeral.topicoIds[0]).toBe('bio-genetica-09')
+  })
+})
+
+describe('janelas da rotina (redes, sem tela, almoço)', () => {
+  const { blocos } = gerarCronograma(base())
+  const fim = (b: Bloco) => paraMin(b.hora) + b.duracaoMin
+
+  it('começa a estudar às 9h, depois da primeira hora sem redes', () => {
+    expect(blocos.every((b) => paraMin(b.hora) >= 9 * 60)).toBe(true)
+  })
+
+  it('nenhuma atividade invade as janelas fixas do dia', () => {
+    for (const j of configPadrao(HOJE).janelas!) {
+      const [ini, f] = [paraMin(j.inicio), paraMin(j.fim)]
+      const invade = blocos.filter((b) => paraMin(b.hora) < f && fim(b) > ini)
+      expect(invade, j.rotulo).toEqual([])
+    }
+  })
+
+  it('pula o almoço: a primeira atividade da tarde começa às 14h', () => {
+    const dia = blocos.filter((b) => b.data === '2026-12-16').sort((a, b) => a.hora.localeCompare(b.hora))
+    expect(dia.some((b) => b.hora === '14:00')).toBe(true)
+  })
+
+  it('usa os padrões novos: 5 h por dia e Pomodoro 50/10', () => {
+    const c = configPadrao(HOJE)
+    expect(c.minutosPorDia).toEqual(Array(7).fill(300))
+    expect(c.pomodoro.foco).toBe(50)
+    expect(c.pomodoro.pausa).toBe(10)
   })
 })

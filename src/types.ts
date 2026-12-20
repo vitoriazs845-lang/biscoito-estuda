@@ -57,6 +57,18 @@ export interface Bloco {
   reprogramado?: boolean
 }
 
+export type TipoJanela = 'redes' | 'sem-tela' | 'refeicao'
+
+/** Faixa fixa da rotina diária (todos os dias): o agendador não coloca estudo nela. */
+export interface JanelaDia {
+  id: string
+  tipo: TipoJanela
+  rotulo: string
+  /** HH:mm */
+  inicio: string
+  fim: string
+}
+
 export interface Config {
   id: 'main'
   dataProva: string
@@ -74,6 +86,8 @@ export interface Config {
   /** versão do agendador que gerou o cronograma atual (2 = trilha pedagógica) */
   versaoAgendador?: number
   pomodoro: { foco: number; pausa: number; pausaLonga: number; ciclosAteLonga: number }
+  /** rotina fixa do dia: janelas de redes sociais, horários sem tela e refeições */
+  janelas?: JanelaDia[]
   ultimoBackup?: string
 }
 
